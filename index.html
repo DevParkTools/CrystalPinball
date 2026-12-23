@@ -42,9 +42,9 @@ body:not(.touch) .pad,body:not(.touch) #joy{display:none}
 #big.go{animation:big 1.1s ease-out}
 #big.sm{font-size:clamp(20px,5.5vmin,40px);top:20%}
 @keyframes big{0%{opacity:0;transform:scale(2)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
-.ov{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);z-index:5}
+.ov{position:fixed;inset:0;overflow:hidden;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);z-index:5}
 .ov>.box{margin:auto;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:12px}
-.ov *{touch-action:pan-y}
+.ov *{touch-action:manipulation}
 .dim{background:#05030fcc;backdrop-filter:blur(5px)}
 #title h1{font-size:clamp(44px,14vmin,92px);line-height:1.02;text-align:center;font-weight:900;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#6ff0ff 28%,#b98bff 45%,#ff76d9 60%,#fff 75%,#6ff0ff 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;filter:drop-shadow(0 0 18px #7a5cffaa)}
 @keyframes shine{to{background-position:-250% 0}}
@@ -161,7 +161,6 @@ body.land #combo{right:calc(env(safe-area-inset-right) + 140px)}
 #over .box>div>div:not(#result){order:2}
 #card{width:min(100%,240px,32vh)}
 body.land #card{width:min(34vw,62vh)}
-body.land #over .box>div{max-height:88vh;overflow-y:auto;justify-content:flex-start;padding:0 6px}
 body.land #over .main{padding:9px 34px;font-size:19px}
 #lobbyBody>*{animation:rise .3s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
@@ -172,6 +171,39 @@ body.land #over .main{padding:9px 34px;font-size:19px}
 .main.alt{background:#ffffff18;color:#fff;border:1px solid #ffffff66;box-shadow:none;font-size:18px;padding:9px 34px}
 body.dare #goal{font-size:clamp(20px,6vmin,34px);font-weight:900;text-shadow:0 0 14px #6ff0ff,0 0 4px #000}
 body.dare #near{font-size:14px}
+.ov>.box{flex:none;transform-origin:50% 0}
+#pager{display:flex;align-items:center;gap:18px;font-weight:900}
+#pager.hidden{display:none}
+#card{aspect-ratio:4/5;height:auto;width:min(100%,260px,32vh)}
+#gal{grid-template-columns:repeat(4,1fr)}
+body.land #title h1 br{display:none}
+body.land #title h1{font-size:clamp(34px,13vmin,80px)}
+body.land #title .box{gap:8px;width:min(100%,640px)}
+body.land #over .box{flex-wrap:nowrap;align-items:center;width:min(100%,760px);gap:18px}
+body.land #card{width:min(32vw,66vh)}
+body.land #over .box>div{display:grid!important;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;gap:6px 10px!important;min-width:0}
+body.land #over .box>div>#result,body.land #over .box>div>#ask,body.land #over .box>div>.row{grid-column:1/-1}
+body.land #over .main{padding:8px 34px;font-size:19px}
+body.land #set .box{width:min(100%,640px);display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+body.land #set .box>div,body.land #set .box>.main{grid-column:1/-1}
+body.land #set .main{padding:6px 40px;font-size:18px}
+body.land #lobby .box{width:min(100%,760px);gap:8px}
+body.land #lobbyBody{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+body.land #lobbyBody>h3,body.land #lobbyBody>.grid,body.land #lobbyBody>.whead{grid-column:1/-1}
+body.land .grid.col{grid-template-columns:repeat(8,1fr)}
+#lobbyBody>.hidden{display:none}
+#lobbyBody h3{margin:2px 0}
+@media (max-height:460px){
+body.land #lobby .box{gap:5px}
+body.land #lobby .box .ib{padding-top:3px;padding-bottom:3px;min-height:0;height:auto}
+body.land #tabs button{padding:2px;font-size:15px}
+body.land #tabs small{font-size:10px}
+body.land #lobbyBody{gap:5px}
+body.land #lobbyBody .card{padding:4px 10px;gap:8px}
+body.land #lobbyBody h3{margin:0;font-size:14px}
+body.land .whead b{font-size:17px}
+body.land .stage{padding:3px 2px}
+}
 </style>
 </head>
 <body>
@@ -224,6 +256,7 @@ body.dare #near{font-size:14px}
 <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px"><button class="ib" id="lobbyBack" aria-label="타이틀">↩</button><div id="wallet"></div></div>
 <div id="tabs"><button data-t="gift">🎁<small>보상</small></button><button data-t="story">🗺️<small>모험</small></button><button data-t="mode">🎮<small>모드</small></button><button data-t="up">⬆️<small>강화</small></button><button data-t="shop">🛍️<small>상점</small></button><button data-t="ach">🏆<small>업적</small></button><button data-t="col">💎<small>도감</small></button></div>
 <div id="lobbyBody"></div>
+<div id="pager" class="hidden"><button class="ib" id="prev" aria-label="이전">◀</button><b></b><button class="ib" id="more" aria-label="다음">▶</button></div>
 </div></div>
 <div class="ov dim hidden" id="set"><div class="box">
 <div style="font-size:26px;font-weight:900">⚙ 설정</div>
@@ -927,6 +960,49 @@ const DARE_MARK = [[10, "🔥 10개!"], [20, "⚡ 20개!"], [25, "💥 5개 남�
 const askEl = $("ask"), hookEl = $("hook");
 const rival = Math.max(0, Math.min(600, parseInt(new URLSearchParams(location.search).get("c"), 10) || 0));
 function show(id, v) { $(id).classList.toggle("hidden", !v); }
+const FITS = ["title", "slots", "set", "over", "shots", "lobby", "modal"].map(id => $(id));
+let fitReq = 0, page = 0;
+function queueFit() { if (!fitReq) fitReq = requestAnimationFrame(fitScreens); }
+function room(ov) { const c = getComputedStyle(ov); return ov.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); }
+function paginate(h) {
+  const body = $("lobbyBody"), box = body.parentElement, list = Array.from(body.children), pager = $("pager");
+  for (const e of list) e.classList.add("hidden");
+  pager.classList.remove("hidden");
+  const free = h - (box.offsetHeight - body.offsetHeight);
+  const pages = [[]];
+  for (let i = 0; i < list.length; i++) {
+    let cur = pages[pages.length - 1];
+    cur.push(list[i]); list[i].classList.remove("hidden");
+    if (body.offsetHeight <= free || cur.length === 1 || (cur.length === 2 && cur[0].classList.contains("whead"))) continue;
+    cur.pop();
+    const head = cur.length > 1 && cur[cur.length - 1].tagName === "H3" ? cur.pop() : null;
+    for (const e of cur) e.classList.add("hidden");
+    if (head) head.classList.add("hidden");
+    list[i].classList.add("hidden");
+    cur = head ? [head] : [];
+    cur.push(list[i]); pages.push(cur);
+    for (const e of cur) e.classList.remove("hidden");
+  }
+  page = Math.max(0, Math.min(page, pages.length - 1));
+  for (const e of list) e.classList.add("hidden");
+  for (const e of pages[page]) e.classList.remove("hidden");
+  pager.classList.toggle("hidden", pages.length < 2);
+  pager.children[1].textContent = (page + 1) + " / " + pages.length;
+}
+function fitScreens() {
+  fitReq = 0;
+  for (const ov of FITS) {
+    if (ov.classList.contains("hidden")) continue;
+    const box = ov.firstElementChild;
+    box.style.scale = "";
+    const h = room(ov);
+    if (ov.id === "lobby") paginate(h);
+    const tall = box.offsetHeight;
+    if (tall > h) box.style.scale = String(h / tall);
+  }
+}
+addEventListener("resize", queueFit);
+addEventListener("orientationchange", queueFit);
 function ui() {
   const clean = !!G.rec || G.reel;
   const play = G.state === "play";
@@ -944,6 +1020,7 @@ function ui() {
   if (clean) { show("hint", false); bigEl.classList.remove("go"); }
   if (G.rec && !G.reel) show("cap", false);
   hScore = hBalls = hLives = hGauge = hBoss = hGoal = -1;
+  queueFit();
 }
 function caption() { if (G.rec && !G.reel) return; const c = $("cap"); c.classList.add("hidden"); void c.offsetWidth; c.classList.remove("hidden"); G.capT = 1.3; }
 function resetRun() {
@@ -1076,7 +1153,7 @@ function capture8() {
     a.href = u; a.download = "crystal-pinball-" + (i + 1) + ".png"; img.src = u; img.alt = String(i + 1); a.append(img); gal.append(a);
     setTimeout(() => download(u, a.download), i * 350);
   });
-  show("shots", true);
+  show("shots", true); queueFit();
 }
 
 function setRec(v) { if (!v && G.auto) { toTitle(); return; } G.rec = v; if (!v) G.reel = false; G.paused = false; if (v) show("cap", false); ui(); layout(); }
@@ -1830,6 +1907,7 @@ function row(icon, name, desc, label, fn, on) {
   return r;
 }
 function renderLobby() {
+  queueFit();
   const top = $("wallet"); top.textContent = "💰 " + SV.shards.toLocaleString() + "   ⭐ " + totalStars() + "/180   💎 " + SV.col.length + "/48";
   for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("sel", b.dataset.t === tab);
   lobbyBody.textContent = "";
@@ -1873,12 +1951,14 @@ function renderLobby() {
       lobbyBody.append(r);
     }
   } else {
-    const grid = el("div", "grid col");
-    COLLECT.forEach((c, i) => { const own = SV.col.includes(i); grid.append(el("div", "gem" + (own ? "" : " lock"), "<i style='--h:" + c.h + "'></i><small>" + (own ? c.n : "???") + "</small>")); });
-    lobbyBody.append(el("h3", "", "💎 스테이지를 깨면 수정을 발견해요"), grid);
+    lobbyBody.append(el("h3", "", "💎 스테이지를 깨면 수정을 발견해요"));
+    let grid;
+    COLLECT.forEach((c, i) => { const own = SV.col.includes(i); if (i % 8 === 0) { grid = el("div", "grid col"); lobbyBody.append(grid); } grid.append(el("div", "gem" + (own ? "" : " lock"), "<i style='--h:" + c.h + "'></i><small>" + (own ? c.n : "???") + "</small>")); });
   }
 }
-for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { audioInit(); tab = b.dataset.t; renderLobby(); $("lobby").scrollTop = 0; };
+for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { audioInit(); tab = b.dataset.t; page = 0; renderLobby(); };
+$("prev").onclick = () => { page--; queueFit(); };
+$("more").onclick = () => { page++; queueFit(); };
 $("lobbyBack").onclick = () => toTitle();
 
 const goalEl = $("goal"), bossEl = $("boss"), bossBar = $("bbar");
@@ -2159,9 +2239,9 @@ function fxMission(kind, n, max) {
   }
 }
 
-function modal(html) { modalBox.innerHTML = html; modalEl.classList.remove("hidden"); }
+function modal(html) { modalBox.innerHTML = html; modalEl.classList.remove("hidden"); queueFit(); }
 function closeModal() { modalEl.classList.add("hidden"); if (G.state === "lobby") renderLobby(); else if (G.state === "over") resultButtons(); }
-function modalButton(label, fn) { const b = el("button", "main", label, fn); modalBox.append(b); return b; }
+function modalButton(label, fn) { const b = el("button", "main", label, fn); modalBox.append(b); queueFit(); return b; }
 function prize(big) {
   const r = Math.random();
   if (r < (big ? 0.45 : 0.25)) { const k = findCrystal(); if (k >= 0) return "💎 " + COLLECT[k].n; }
@@ -2260,7 +2340,7 @@ function fxResult() {
   $("result").insertAdjacentHTML("afterbegin", h);
   fx.roll = 0; fx.rollTo = score; fx.rollMax = 1.1;
   if (RUN.win || isNew || ups) { domConfetti(); volley(10, 0.15); }
-  resultButtons();
+  resultButtons(); queueFit();
 }
 function fxLobby() { fx.slotOn = false; slotEl.classList.remove("on"); if (G.slot >= 0) { daily(); persist(); attendance(); renderLobby(); } }
 function fxStart() {
