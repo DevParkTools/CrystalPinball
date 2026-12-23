@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta property="og:title" content="크리스털 핀볼 · 공이 30개가 되면">
-<meta property="og:description" content="수정 구슬이 쏟아지는 3D 핀볼">
+<meta property="og:description" content="공 30개, 몇 초 걸릴까? 친구 기록에 도전해 보세요">
+<meta name="description" content="공 30개, 몇 초 걸릴까?">
 <meta name="theme-color" content="#05030f">
 <title>크리스털 핀볼</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 9-11 19L5 11z' fill='%2366e0ff'/%3E%3C/svg%3E">
@@ -165,6 +166,12 @@ body.land #over .main{padding:9px 34px;font-size:19px}
 #lobbyBody>*{animation:rise .3s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 .rec #edge,.rec #combo,.rec #slotm,.rec #stagecard,.rec #tut,.rec #conf{display:none}
+#hook{font-weight:900;font-size:clamp(15px,4.6vmin,26px);text-align:center;text-shadow:0 0 14px #ff4fd8,0 0 4px #000;animation:beat 1.1s ease-in-out infinite;white-space:nowrap}
+@keyframes beat{50%{transform:scale(1.07)}}
+#dare{animation:beat 1.1s ease-in-out infinite}
+.main.alt{background:#ffffff18;color:#fff;border:1px solid #ffffff66;box-shadow:none;font-size:18px;padding:9px 34px}
+body.dare #goal{font-size:clamp(20px,6vmin,34px);font-weight:900;text-shadow:0 0 14px #6ff0ff,0 0 4px #000}
+body.dare #near{font-size:14px}
 </style>
 </head>
 <body>
@@ -197,7 +204,9 @@ body.land #over .main{padding:9px 34px;font-size:19px}
 <div class="ov" id="title"><div class="box">
 <div class="sub">CRYSTAL PINBALL</div>
 <h1>크리스털<br>핀볼</h1>
-<button class="main" id="start">▶ 시작</button>
+<div id="hook"></div>
+<button class="main" id="dare">⚡ 30개 도전</button>
+<button class="main alt" id="start">▶ 시작</button>
 <div class="row">
 <button class="ib" data-a="auto">🤖<small>자동</small></button>
 <button class="ib" data-a="reel">🎞<small>릴스</small></button>
@@ -241,7 +250,8 @@ body.land #over .main{padding:9px 34px;font-size:19px}
 <button class="ib hidden" id="chestBtn"></button>
 <button class="main hidden" id="next">▶ 다음</button>
 <button class="main" id="retry">↻ 다시</button>
-<div style="font-weight:800;text-align:center">👀 친구를 태그하고<br>이 점수 깰 수 있는지 물어보기</div>
+<div id="ask" style="font-weight:800;text-align:center"></div>
+<button class="main hidden" id="send">📨 도전장 보내기</button>
 <div class="row">
 <button class="ib" id="share">📤<small>공유</small></button>
 <button class="ib" id="toTitle">🏠<small>타이틀</small></button>
@@ -580,6 +590,7 @@ function crystalBurst() {
 }
 function addCharge() {
   if (G.auto) return;
+  if (RUN.mode === "dare") { if (!RUN.done && ++RUN.clock >= 4 && G.count + G.spawnQ < MAXB) { RUN.clock = 0; G.spawnQ++; } return; }
   G.gauge++;
   if (G.gauge >= G.need && G.count < MAXB) {
     G.gauge = 0; G.stage++;
@@ -749,7 +760,8 @@ function simulate(dt) {
   if (G.fever > 0) G.fever -= dt;
   if (G.comboT > 0) G.comboT -= dt;
   if (G.nudgeCd > 0) G.nudgeCd -= dt;
-  if (G.state === "play" && !G.auto && !RUN.done && G.count === 0 && G.spawnQ === 0) {
+  if (RUN.mode === "dare" && G.state === "play" && !G.auto) dareStep(dt);
+  else if (G.state === "play" && !G.auto && !RUN.done && G.count === 0 && G.spawnQ === 0) {
     if (G.relaunch <= 0) { if (G.lives < 99) G.lives--; RUN.lost++; G.stage = 0; G.gauge = 0; G.need = Math.max(4, 7 - (upLv("gauge") >> 1)); G.fever = 0; if (G.lives > 0) { G.relaunch = 0.6; banner("💔"); } else finishRun(false); }
     else { G.relaunch -= dt; if (G.relaunch <= 0) { G.relaunch = 0; serve(); } }
   }
@@ -908,13 +920,18 @@ function hudUpdate() {
   if (G.count !== hBalls) { hBalls = G.count; ballsEl.textContent = "🔮" + G.count; }
   if (G.lives !== hLives) { hLives = G.lives; livesEl.textContent = G.auto ? "🤖" : G.lives >= 99 ? "💎∞" : "💎".repeat(Math.max(0, G.lives)); }
   contentHud();
-  const g = G.fever > 0 ? Math.round(G.fever * 10) : Math.round(G.gauge / G.need * 100);
+  const g = RUN.mode === "dare" && !G.auto ? Math.round(G.count / MAXB * 100) : G.fever > 0 ? Math.round(G.fever * 10) : Math.round(G.gauge / G.need * 100);
   if (g !== hGauge) { hGauge = g; gbar.style.transform = "scaleX(" + Math.min(1, g / 100) + ")"; }
 }
+const DARE_MARK = [[10, "🔥 10개!"], [20, "⚡ 20개!"], [25, "💥 5개 남음"], [29, "😳 1개 남음"]];
+const askEl = $("ask"), hookEl = $("hook");
+const rival = Math.max(0, Math.min(600, parseInt(new URLSearchParams(location.search).get("c"), 10) || 0));
 function show(id, v) { $(id).classList.toggle("hidden", !v); }
 function ui() {
   const clean = !!G.rec || G.reel;
   const play = G.state === "play";
+  document.body.classList.toggle("dare", play && !G.auto && RUN.mode === "dare");
+  if (G.state === "title") dareTitle();
   show("title", G.state === "title" && !clean);
   show("slots", G.state === "slots");
   show("lobby", G.state === "lobby");
@@ -975,9 +992,9 @@ function makeCard(shot, score, maxB, line) {
   g.textAlign = "center"; g.fillStyle = "#fff"; g.shadowColor = "#7a5cff"; g.shadowBlur = 30;
   g.font = "900 82px " + font; g.fillText("크리스털 핀볼", 540, 150);
   g.font = "700 46px " + font; g.fillText(line, 540, 230, 1000);
-  g.font = "900 170px " + font; g.fillText(score.toLocaleString(), 540, 1010, 1000);
+  g.font = "900 170px " + font; g.fillText(RUN.mode === "dare" ? RUN.result ? secs(RUN.result) : RUN.peak + " / 30" : score.toLocaleString(), 540, 1010, 1000);
   g.font = "700 58px " + font; g.fillText("🔮 최대 " + maxB + "개", 540, 1110);
-  g.font = "700 48px " + font; g.fillStyle = "#9ff0ff"; g.fillText("이 점수 깰 친구 @태그 👇", 540, 1240);
+  g.font = "700 48px " + font; g.fillStyle = "#9ff0ff"; g.fillText(RUN.mode === "dare" ? "나보다 빠른 친구 @태그 👇" : "이 점수 깰 친구 @태그 👇", 540, 1240);
   return c.toDataURL("image/png");
 }
 function gameOver() {
@@ -991,14 +1008,18 @@ function gameOver() {
   cardURL = makeCard(canvas, score, mb, RUN.line); $("card").src = cardURL;
   $("result").innerHTML = "<b>" + RUN.line + "</b><br>💰 +" + RUN.earned + (RUN.got.length ? "<br>" + RUN.got.slice(0, 4).join("<br>") + (RUN.got.length > 4 ? "<br>+" + (RUN.got.length - 4) : "") : "");
   $("next").classList.toggle("hidden", !(RUN.mode === "story" && RUN.win && RUN.id < 59));
+  const dare = RUN.mode === "dare";
+  askEl.innerHTML = dare ? "👀 친구를 태그하고<br>누가 더 빠른지 겨뤄보기" : "👀 친구를 태그하고<br>이 점수 깰 수 있는지 물어보기";
+  show("send", dare); $("send").textContent = "📨 도전장 보내기";
+  if (dare) { show("revive", false); show("chestBtn", false); }
   clearBalls(); ui(); arpeggio(5, 4); fxResult();
 }
-function retry() { audioInit(); newRun(RUN.lastMode, RUN.id); }
+function retry() { if (RUN.lastMode === "dare") { newDare(); return; } audioInit(); newRun(RUN.lastMode, RUN.id); }
 async function shareCard() {
   const name = "crystal-pinball.png";
   try {
     const blob = await (await fetch(cardURL)).blob(), file = new File([blob], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: "크리스털 핀볼 " + G.score.toLocaleString() + "점! 깰 수 있어? 👀 " + location.href }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: RUN.mode === "dare" ? "크리스털 핀볼 30개 도전 👀 " + dareLink() : "크리스털 핀볼 " + G.score.toLocaleString() + "점! 깰 수 있어? 👀 " + location.origin + location.pathname }); return; }
   } catch (e) { if (e.name === "AbortError") return; }
   download(cardURL, name);
 }
@@ -1086,6 +1107,8 @@ $("gear").onclick = () => { releaseAll(); G.paused = true; ui(); };
 $("resume").onclick = () => { G.paused = false; ui(); };
 $("home").onclick = () => { if (G.auto || G.slot < 0) toTitle(); else openLobby(); };
 $("retry").onclick = retry;
+$("dare").onclick = newDare;
+$("send").onclick = dareSend;
 $("next").onclick = () => { audioInit(); newRun("story", RUN.id + 1); };
 $("toTitle").onclick = () => openLobby();
 $("share").onclick = shareCard;
@@ -1667,7 +1690,7 @@ function contentStep(dt) {
   if (RUN.done) { RUN.endT -= dt; if (RUN.endT <= 0) finishRun(RUN.win); return; }
   RUN.elapsed += dt;
   if (RUN.next > 0) { RUN.next -= dt; if (RUN.next <= 0) { clearStage(); setTheme(RUN.rush); setBumpers([[-3.4, 1, 0.5], [3.4, 1, 0.5]], WORLDS[RUN.rush].hue, 0); spawnBoss(RUN.rush); } }
-  if (RUN.time > 0) { RUN.time -= dt; if (RUN.time <= 0) { RUN.time = 0.001; complete(RUN.mode !== "rush"); } }
+  if (RUN.time > 0) { RUN.time -= dt; if (RUN.time <= 0) { RUN.time = 0.001; complete(RUN.mode !== "rush" && RUN.mode !== "dare"); } }
   if (RUN.mode === "daily" && brickCount === 0 && RUN.def.bricks.length) for (const b of RUN.def.bricks) addBrick(b[0], b[1], b[2]);
   if (goalMet()) complete(true);
 }
@@ -1771,6 +1794,7 @@ function findCrystal() {
 function finishRun(win) {
   if (G.state !== "play" || G.auto) return;
   RUN.done = true;
+  if (RUN.mode === "dare") { dareEnd(win); return; }
   let line = "", stars3 = 0;
   SV.balls = Math.max(SV.balls, G.maxBalls);
   if (RUN.mode !== "story" && RUN.mode !== "daily") SV.best = Math.max(SV.best, G.score);
@@ -1877,7 +1901,56 @@ function goalText() {
   if (RUN.dbl > 0) t += " ✖️2";
   return t;
 }
+function secs(t) { return (t / 10).toFixed(1) + "초"; }
+function dareBest() { return store.get("cp_dare") || 0; }
+function dareTitle() {
+  const best = dareBest();
+  hookEl.textContent = rival ? "👀 친구 기록 " + secs(rival) + " · 이길 수 있어?" : best ? "👑 " + secs(best) + " · 더 줄일 수 있을까?" : "공 30개, 몇 초 걸릴까?";
+}
+function newDare() {
+  audioInit(); SV = blankSave(); G.slot = -1; resetRun(); G.state = "play"; G.auto = false; G.reel = false; G.rec = 0;
+  Object.assign(RUN, { mode: "dare", lastMode: "dare", id: 0, def: null, time: 60, elapsed: 0, hits: 0, bricks: 0, stars: 0, shards: 0, lost: 0, rush: 0, next: 0, itemT: 1e9, sprint: 0, mark: 0, peak: 1, clock: 0 });
+  applyCosmetics(); homeLayout(0); setTargets(false); G.grav = 1; G.need = 30; G.lives = 99;
+  serve(); G.save = 0; G.hintT = 3.5; show("hint", true); fx.intro = 1; fx.introN = 0; fx.introT = 0;
+  ui(); layout(); banner("🔮 30개 모아!", true);
+}
+function dareStep(dt) {
+  if (RUN.done) return;
+  RUN.sprint += dt;
+  if (G.count > RUN.peak) RUN.peak = G.count;
+  while (RUN.mark < DARE_MARK.length && G.count >= DARE_MARK[RUN.mark][0]) { banner(DARE_MARK[RUN.mark][1], true); arpeggio(4, RUN.mark + 2); vibrate(30); RUN.mark++; }
+  if (G.count >= MAXB) { RUN.peak = MAXB; complete(true); return; }
+  if (G.count === 0 && G.spawnQ === 0) serve(), G.save = 0;
+}
+function dareEnd(win) {
+  const t = Math.max(1, Math.round(RUN.sprint * 10)), best = dareBest();
+  if (win && (!best || t < best)) store.set("cp_dare", t);
+  let line, note2;
+  if (!win) { line = "😵 최대 " + RUN.peak + "개"; note2 = MAXB - RUN.peak <= 5 ? "딱 " + (MAXB - RUN.peak) + "개 모자랐어요!" : (MAXB - RUN.peak) + "개만 더 모으면 성공!"; }
+  else {
+    line = t < 150 ? "⚡ 번개손" : t < 250 ? "🔥 폭발 장인" : t < 400 ? "💎 수정 수집가" : "🐢 신중파";
+    if (rival) note2 = t < rival ? "🏆 친구보다 " + secs(rival - t) + " 빨라요!" : t === rival ? "🤝 동점! 한 번 더?" : "😤 친구까지 " + secs(t - rival) + "!";
+    else note2 = !best ? "🎉 첫 기록!" : t < best ? "👑 " + secs(best - t) + " 단축!" : "🔥 최고 기록까지 " + secs(t - best + 1);
+  }
+  RUN.line = line; RUN.got = [note2]; RUN.earned = 0; RUN.stars3 = 0; RUN.result = win ? t : 0;
+  G.maxBalls = RUN.peak;
+  gameOver();
+  $("result").innerHTML = "<div id='rscore'>" + (win ? secs(t) : RUN.peak + " / 30") + "</div><b>" + line + "</b><br>" + note2;
+}
+function dareLink() { return location.origin + location.pathname + (RUN.result ? "?c=" + RUN.result : ""); }
+async function dareSend() {
+  const url = dareLink(), text = RUN.result ? "나 공 30개 " + secs(RUN.result) + " 걸렸어. 이길 수 있어? 👀" : "공 30개 모을 수 있어? 👀";
+  try {
+    if (navigator.share) { await navigator.share({ text, url }); return; }
+    await navigator.clipboard.writeText(text + " " + url); $("send").textContent = "✅ 링크 복사됨";
+  } catch (e) { if (e.name !== "AbortError") $("send").textContent = url; }
+}
 function contentHud() {
+  if (RUN.mode === "dare" && !G.auto) {
+    const k = Math.floor(RUN.sprint * 10) * 100 + G.count;
+    if (k !== hGoal) { hGoal = k; goalEl.textContent = "⏱️ " + (Math.floor(RUN.sprint * 10) / 10).toFixed(1) + "  🔮 " + G.count + "/30"; nearEl.textContent = rival ? "👀 친구 " + secs(rival) : dareBest() ? "👑 " + secs(dareBest()) : ""; }
+    return;
+  }
   const key = G.auto ? -2 : goalValue() * 100000 + Math.ceil(RUN.time) * 8 + (RUN.wide > 0 ? 4 : 0) + (RUN.shield > 0 ? 2 : 0) + (RUN.dbl > 0 ? 1 : 0);
   if (key !== hGoal) { hGoal = key; goalEl.textContent = G.auto ? "" : goalText(); }
   const hp = boss.on ? Math.ceil(boss.hp / boss.max * 100) : 0;
