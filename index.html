@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="크리스털 핀볼 · 공이 30개가 되면">
+<meta property="og:description" content="수정 구슬이 쏟아지는 3D 핀볼">
 <meta name="theme-color" content="#05030f">
 <title>크리스털 핀볼</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 9-11 19L5 11z' fill='%2366e0ff'/%3E%3C/svg%3E">
@@ -73,7 +75,7 @@ body.land #boss{width:150px;margin:5px 0 0}
 #best{max-width:56vw}
 #lobby .box{width:min(100%,560px);margin:0 auto}
 #wallet{font-weight:800;font-size:15px;white-space:pre}
-#tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;position:sticky;top:0;z-index:2}
+#tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%;position:sticky;top:0;z-index:2}
 #tabs button,.stage{border:1px solid #ffffff33;background:#140d2eee;color:#fff;border-radius:12px;font-family:inherit;cursor:pointer;padding:6px 2px;font-size:19px}
 #tabs small{display:block;font-size:11px}
 #tabs .sel,.stage.sel,.card.sel{border-color:#6ff0ff;box-shadow:0 0 12px #6ff0ff77}
@@ -100,6 +102,69 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 .gem i{width:34px;height:44px;clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);background:linear-gradient(140deg,#fff,hsl(var(--h),100%,65%) 45%,hsl(var(--h),90%,35%))}
 .gem.lock i{filter:grayscale(1) brightness(.35)}
 #result{text-align:center;font-size:14px;line-height:1.6}
+#near{text-align:center;font-weight:800;font-size:12px;opacity:.85;margin-top:3px;min-height:15px;text-shadow:0 0 6px #000}
+body.land #near{text-align:left}
+#edge{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 50px 8px #ff4fd8}
+#edge.on{opacity:.75;animation:hue 1.2s linear infinite}
+#edge.max{opacity:1;box-shadow:inset 0 0 90px 18px #ffd45f;animation:hue .6s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+#combo{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:24%;text-align:right;pointer-events:none;opacity:0;font-weight:900;text-shadow:0 0 16px currentColor,0 2px 0 #000,0 0 4px #000}
+#combo b{display:block;font-size:clamp(34px,10vmin,72px);line-height:1;font-style:italic}
+#combo span{font-size:clamp(14px,4vmin,26px)}
+#combo.a{opacity:1;animation:ca .25s ease-out}
+#combo.b{opacity:1;animation:cb .25s ease-out}
+@keyframes ca{from{transform:scale(1.7) rotate(-8deg)}}
+@keyframes cb{from{transform:scale(1.7) rotate(8deg)}}
+body.land #combo{right:calc(env(safe-area-inset-right) + 140px)}
+#slotm{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) scale(0);pointer-events:none;text-align:center;font-weight:900;transition:transform .25s cubic-bezier(.3,1.8,.5,1);padding:8px 12px;border-radius:18px;background:#140a2ed9;border:2px solid #ffd45f;box-shadow:0 0 30px #ffd45f88;white-space:nowrap}
+#slotm.on{transform:translate(-50%,-50%) scale(1)}
+#slotm i{display:inline-block;width:52px;height:56px;line-height:56px;margin:0 3px;font-style:normal;font-size:34px;background:#fff1;border-radius:10px}
+#slotm b{display:block;font-size:18px;color:#ffd45f}
+#stagecard{position:fixed;left:0;right:0;top:53%;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;text-shadow:0 0 18px #6ff0ff,0 0 5px #000;font-weight:900}
+#stagecard small{font-size:18px;letter-spacing:.2em}
+#stagecard b{font-size:clamp(34px,10vmin,72px)}
+#stagecard span{font-size:18px}
+#stagecard.go{animation:card 1.8s ease-out}
+@keyframes card{0%{opacity:0;transform:translateX(-60px) skewX(-12deg)}18%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(60px) skewX(12deg)}}
+#tut{position:fixed;left:50%;bottom:31%;transform:translateX(-50%);padding:9px 16px;border-radius:30px;background:#000c;border:1px solid #8ff6ff;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#tut.on{opacity:1}
+#conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9;visibility:hidden}
+#conf.go{visibility:visible}
+#conf span{position:absolute;top:-20px;width:9px;height:14px;opacity:0}
+#conf.go span{animation:fall 2s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.6;transform:translateY(108vh) rotate(900deg)}}
+#modal{z-index:8}
+#modal h2{font-size:24px;text-align:center}
+.chest{font-size:90px;animation:shk .14s linear infinite alternate}
+@keyframes shk{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
+.pop{font-size:90px;animation:popin .5s cubic-bezier(.3,2,.5,1)}
+@keyframes popin{from{transform:scale(0) rotate(-180deg)}}
+.wwrap{position:relative;width:min(70vw,46vh,270px);aspect-ratio:1}
+.wwrap em{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;font-style:normal;font-size:26px;color:#fff;text-shadow:0 0 6px #000}
+#wheel{position:absolute;inset:0;border-radius:50%;border:4px solid #ffd45f;box-shadow:0 0 30px #ffd45f88;background:conic-gradient(#3b2a8f 0 45deg,#146d8f 0 90deg,#8f2a6d 0 135deg,#1f7a52 0 180deg,#3b2a8f 0 225deg,#146d8f 0 270deg,#b3862a 0 315deg,#8f2a6d 0);transition:transform 2.7s cubic-bezier(.15,.7,.1,1)}
+#wheel span{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;justify-content:center;padding-top:9%;font-weight:900;font-size:13px}
+.att{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.att span{border-radius:12px;background:#ffffff14;border:1px solid #ffffff33;padding:8px 2px;text-align:center;font-size:12px;font-weight:800}
+.att small{display:block;opacity:.7}
+.att .done{opacity:.4}
+.att .now{border-color:#ffd45f;box-shadow:0 0 14px #ffd45f;animation:popin .6s}
+#rscore{font-size:40px;font-weight:900;text-shadow:0 0 16px #48d8ff}
+.rstars i{font-style:normal;font-size:44px;color:#ffffff33;display:inline-block;animation:popin .45s cubic-bezier(.3,2,.5,1) both}
+.rstars i.on{color:#ffd45f;text-shadow:0 0 18px #ffb13d}
+.badge{margin:4px auto;padding:5px 14px;border-radius:20px;background:linear-gradient(100deg,#ffd45f,#ff76d9);color:#14042a;font-weight:900;animation:popin .6s .5s both}
+#tabs .dot{position:relative}
+#tabs .dot:after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#ff3d5f;box-shadow:0 0 8px #ff3d5f}
+.ib:active,.main:active,.stage:active{transform:scale(.92)}
+#result{order:1}
+#result>b{display:block}
+#over .box>div>div:not(#result){order:2}
+#card{width:min(100%,240px,32vh)}
+body.land #card{width:min(34vw,62vh)}
+body.land #over .box>div{max-height:88vh;overflow-y:auto;justify-content:flex-start;padding:0 6px}
+body.land #over .main{padding:9px 34px;font-size:19px}
+#lobbyBody>*{animation:rise .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.rec #edge,.rec #combo,.rec #slotm,.rec #stagecard,.rec #tut,.rec #conf{display:none}
 </style>
 </head>
 <body>
@@ -113,6 +178,7 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 </div>
 <div id="gauge"><div id="gbar"></div></div>
 <div id="goal"></div>
+<div id="near"></div>
 <div id="boss" class="hidden"><div id="bbar"></div></div>
 </div>
 <div id="pads" class="hidden">
@@ -123,6 +189,11 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 <div id="hint" class="hidden"><span>👆◀</span><span>▶👆</span></div>
 <div id="cap" class="hidden">공이 30개가 되면</div>
 <div id="big"></div>
+<div id="edge"></div>
+<div id="combo"><b></b><span></span></div>
+<div id="slotm"><div><i>🔮</i><i>💎</i><i>⭐</i></div><b></b></div>
+<div id="stagecard"></div>
+<div id="tut"></div>
 <div class="ov" id="title"><div class="box">
 <div class="sub">CRYSTAL PINBALL</div>
 <h1>크리스털<br>핀볼</h1>
@@ -142,18 +213,22 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 </div></div>
 <div class="ov dim hidden" id="lobby"><div class="box">
 <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px"><button class="ib" id="lobbyBack" aria-label="타이틀">↩</button><div id="wallet"></div></div>
-<div id="tabs"><button data-t="story">🗺️<small>모험</small></button><button data-t="mode">🎮<small>모드</small></button><button data-t="up">⬆️<small>강화</small></button><button data-t="shop">🛍️<small>상점</small></button><button data-t="ach">🏆<small>업적</small></button><button data-t="col">💎<small>도감</small></button></div>
+<div id="tabs"><button data-t="gift">🎁<small>보상</small></button><button data-t="story">🗺️<small>모험</small></button><button data-t="mode">🎮<small>모드</small></button><button data-t="up">⬆️<small>강화</small></button><button data-t="shop">🛍️<small>상점</small></button><button data-t="ach">🏆<small>업적</small></button><button data-t="col">💎<small>도감</small></button></div>
 <div id="lobbyBody"></div>
 </div></div>
 <div class="ov dim hidden" id="set"><div class="box">
 <div style="font-size:26px;font-weight:900">⚙ 설정</div>
 <button class="tg" data-k="sound"><span>🔊 소리</span><i></i></button>
+<button class="tg" data-k="music"><span>🎵 배경음</span><i></i></button>
+<button class="tg" data-k="vibe"><span>📱 진동</span><i></i></button>
 <button class="tg" data-k="bloom"><span>✨ 블룸</span><i></i></button>
 <button class="tg" data-k="shake"><span>📳 흔들림</span><i></i></button>
 <button class="tg" data-k="flash"><span>⚡ 번쩍임</span><i></i></button>
 <div class="row">
 <button class="ib" data-a="auto">🤖<small>자동</small></button>
 <button class="ib" data-a="rec">🎬<small>촬영</small></button>
+<button class="ib" id="restart">↻<small>다시</small></button>
+<button class="ib" id="full">⛶<small>전체화면</small></button>
 <button class="ib" id="home">🏠<small>타이틀</small></button>
 </div>
 <button class="main" id="resume">▶</button>
@@ -162,6 +237,8 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 <img id="card" alt="점수 카드">
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <div id="result"></div>
+<button class="main hidden" id="revive"></button>
+<button class="ib hidden" id="chestBtn"></button>
 <button class="main hidden" id="next">▶ 다음</button>
 <button class="main" id="retry">↻ 다시</button>
 <div style="font-weight:800;text-align:center">👀 친구를 태그하고<br>이 점수 깰 수 있는지 물어보기</div>
@@ -175,6 +252,8 @@ body.land .grid{grid-template-columns:repeat(5,1fr)}
 <div id="gal"></div>
 <button class="main" id="shotsClose">✓</button>
 </div></div>
+<div class="ov dim hidden" id="modal"><div class="box" id="modalBox"></div></div>
+<div id="conf"></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
 
@@ -190,7 +269,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { } }
 };
-const opt = Object.assign({ sound: true, bloom: true, shake: true, flash: true }, store.get("cp_opt", {}));
+const opt = Object.assign({ sound: true, bloom: true, shake: true, flash: true, music: true, vibe: true }, store.get("cp_opt", {}));
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
 renderer.setClearColor(0x05030f, 1);
@@ -437,7 +516,7 @@ const BASS = [55, 55, 43.65, 49], ARP = [0, 3, 5, 7, 4, 7, 9, 5];
 function music() {
   const ctx = AC.ctx; if (!ctx || ctx.state !== "running") return;
   if (!opt.sound || AC.next < ctx.currentTime - 0.2) AC.next = ctx.currentTime + 0.05;
-  if (!opt.sound) return;
+  if (!opt.sound || !opt.music) { AC.next = ctx.currentTime + 0.05; return; }
   const world = WORLDS[G.world], key = world.key, len = 60 / (world.bpm + (G.fever > 0 ? 28 : 0) + (boss.on ? 14 : 0)) / 4;
   while (AC.next < ctx.currentTime + 0.12) {
     const s = AC.step, t = AC.next, bar = (s >> 4) % 4;
@@ -486,12 +565,12 @@ function addScore(n) { G.score += n * (G.fever > 0 ? 3 : 1) * (RUN.dbl > 0 ? 2 :
 function shake(v) { if (opt.shake) G.shake = Math.min(0.5, Math.max(G.shake, v)); }
 function flash(v) { if (opt.flash) G.flash = Math.max(G.flash, v); }
 function startFever() {
-  if (G.fever <= 0) { banner("🔥 FEVER ×3"); arpeggio(8, 0); flash(0.35); stat("fevers", 1); }
+  if (G.fever <= 0) { banner("🔥 FEVER ×3"); arpeggio(8, 0); flash(0.35); stat("fevers", 1); fxFeverStart(); }
   G.fever = 10;
 }
 function crystalBurst() {
   if (G.t - G.lastBurst < 3) return;
-  addScore(5000); popup(0, 3, 2); banner("💥 30 BALLS"); stat("bursts", 1);
+  addScore(5000); popup(0, 3, 2); banner("💥 30 BALLS"); stat("bursts", 1); fxBurst30();
   G.slow = 1.4; G.zoom = 0.07; shake(0.5); flash(0.6); G.lastBurst = G.t;
   for (let i = 0; i < bumpers.length; i++) { const b = bumpers[i]; if (!b.on) continue; b.hit = 1; shockwave(b.x, b.y, b.col, 5); burst(b.x, 0.8, -b.y, b.col, 90, 9, 0.5); floorHit(b.x, b.y, b.hue); }
   shockwave(0, 0, WHITE, 11);
@@ -515,7 +594,7 @@ function hitStop(sec) { if (G.t - G.lastStop > 0.5 && G.count < 8) { G.freeze = 
 function bumperHit(o, b, i) {
   o.hit = 1; b.sq = 1; b.sl = 0;
   addScore(100); addCharge(); onBumper(o, b);
-  G.combo = G.comboT > 0 ? G.combo + 1 : 0; G.comboT = 1.2;
+  G.combo = G.comboT > 0 ? G.combo + 1 : 0; G.comboT = 1.2; fxHit(o);
   if (G.count < 6 || Math.random() < 0.15) popup(o.x, o.y + 0.5, G.count > 14 ? 1 : 0);
   burst(b.x, 0.5, -b.y, o.col, G.count > 12 ? 3 : 14, 5, 0.28);
   if (G.t - o.fx > 0.12) { o.fx = G.t; shockwave(o.x, o.y, o.col, o.r * 3); floorHit(o.x, o.y, o.hue); }
@@ -857,7 +936,7 @@ function resetRun() {
   RUN.done = false; RUN.def = null; RUN.mods = []; RUN.wide = RUN.shield = RUN.dbl = RUN.slow = RUN.time = RUN.next = 0; G.grav = 1;
   for (const f of flippers) { f.len = FL; f.mesh.scale.x = 1; }
   for (const p of parts) p.life = 0;
-  releaseAll();
+  releaseAll(); fxReset();
 }
 function startAuto(reel) {
   audioInit(); resetRun(); G.state = "play"; G.auto = true; G.reel = reel; G.slot = -1; applyCosmetics(); homeLayout(0);
@@ -912,7 +991,7 @@ function gameOver() {
   cardURL = makeCard(canvas, score, mb, RUN.line); $("card").src = cardURL;
   $("result").innerHTML = "<b>" + RUN.line + "</b><br>💰 +" + RUN.earned + (RUN.got.length ? "<br>" + RUN.got.slice(0, 4).join("<br>") + (RUN.got.length > 4 ? "<br>+" + (RUN.got.length - 4) : "") : "");
   $("next").classList.toggle("hidden", !(RUN.mode === "story" && RUN.win && RUN.id < 59));
-  clearBalls(); ui(); arpeggio(5, 4);
+  clearBalls(); ui(); arpeggio(5, 4); fxResult();
 }
 function retry() { audioInit(); newRun(RUN.lastMode, RUN.id); }
 async function shareCard() {
@@ -960,6 +1039,9 @@ function capture8() {
       for (const b of balls) if (b.on) { b.ti = (b.ti + 1) % TRAIL; b.tr[b.ti * 2] = b.x; b.tr[b.ti * 2 + 1] = b.y; b.sq *= 0.86; }
       contentStep(STEP * 2);
       effects(1 / 60);
+      if (f === frames - 40) { volley(4, 0.08); confetti(0, 4, 0, 90, 11); }
+      if (f === frames - 7) for (const k of sh.burst) if (bumpers[k].on) beam(bumpers[k].x, bumpers[k].y, bumpers[k].col);
+      fxStep(1 / 60, 1 / 60);
       mComp.uniforms.flash.value = 0; mComp.uniforms.ab.value = 0;
       if (f > frames - 14) draw();
     }
@@ -1125,6 +1207,7 @@ function update(real) {
     if (n === 6) acc = 0;
   }
   effects(real * (scale || 0.1));
+  fxStep(real * (scale || 0.1), real);
   if (G.capT > 0) { G.capT -= real; if (G.capT <= 0) show("cap", false); }
   if (G.hintT > 0) { G.hintT -= real; if (G.hintT <= 0) show("hint", false); }
   G.shake = Math.max(0, G.shake - real * 1.4);
@@ -1139,7 +1222,8 @@ function update(real) {
     camera.position.set((Math.random() - 0.5) * s, Math.cos(tilt) * baseDist, Math.sin(tilt) * baseDist + (Math.random() - 0.5) * s);
     camera.rotation.set(tilt - Math.PI / 2, 0, 0);
   }
-  if (camera.zoom !== 1 + G.zoom) { camera.zoom = 1 + G.zoom; camera.updateProjectionMatrix(); }
+  const zoom = (1 + G.zoom) * (1 - fx.intro * fx.intro * 0.3);
+  if (camera.zoom !== zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
   mComp.uniforms.flash.value = G.flash;
   mComp.uniforms.ab.value = G.shake * 0.02;
   hudUpdate();
@@ -1292,7 +1376,7 @@ const C1 = ["여명", "심해", "노을", "서리", "불씨", "새벽", "은하"
 const COLLECT = []; for (let a = 0; a < 8; a++) for (let b = 0; b < 6; b++) COLLECT.push({ n: C1[a] + " " + C2[b], h: (a * 45 + b * 9) % 360, r: b < 3 ? 1 : b < 5 ? 2 : 3 });
 const MODS = [["🪨 무거운 중력", "grav", 1.35], ["🎈 가벼운 중력", "grav", 0.7], ["🤏 짧은 플리퍼", "len", 0.85], ["💰 파편 2배", "shard", 2], ["🔮 시작 공 5개", "start", 5], ["🎁 아이템 비", "luck", 4]];
 
-function blankSave() { return { best: 0, plays: 0, balls: 0, shards: 0, stars: [], up: {}, types: [0], type: 0, pals: [0], pal: 0, skins: [0], skin: 0, ach: {}, col: [], stats: {}, endless: 0, time: 0, rush: 0, daily: {} }; }
+function blankSave() { return { best: 0, plays: 0, balls: 0, shards: 0, stars: [], up: {}, types: [0], type: 0, pals: [0], pal: 0, skins: [0], skin: 0, ach: {}, col: [], stats: {}, endless: 0, time: 0, rush: 0, daily: {}, xp: 0, lv: 0, chests: 1, spins: 1, runs: 0, att: { day: 0, n: 0 }, mis: { day: 0 }, journey: 0, playSec: 0, bonusAt: 375, combo: 0 }; }
 let SV = blankSave();
 function loadSave(i) { return Object.assign(blankSave(), store.get("cp_s" + i, null)); }
 function persist() { if (G.slot >= 0) store.set("cp_s" + G.slot, SV); }
@@ -1410,7 +1494,7 @@ function earn(n) {
   for (const m of RUN.mods) if (m[1] === "shard") k *= m[2];
   RUN.shards += n * k;
 }
-function stat(k, n) { if (!G.auto && G.slot >= 0) SV.stats[k] = (SV.stats[k] || 0) + n; }
+function stat(k, n) { if (!G.auto && G.slot >= 0) { SV.stats[k] = (SV.stats[k] || 0) + n; fxMission(k, n); } }
 function drop(x, y, type) {
   for (let i = 0; i < items.length; i++) {
     const t = items[i]; if (t.on) continue;
@@ -1441,7 +1525,7 @@ function hurtBrick(o, dmg) {
   if (!o.on) return;
   o.hp -= dmg; o.hit = 1;
   if (o.hp > 0.01) return;
-  o.on = false; brickCount--; RUN.bricks++; stat("bricks", 1); addScore(200); earn(2);
+  o.on = false; brickCount--; fxBrick(o); RUN.bricks++; stat("bricks", 1); addScore(200); earn(2);
   const col = BRICK_COL[Math.abs(o.x * 2 + o.y | 0) % 6];
   burst(o.x, 0.5, -o.y, col, G.count > 10 ? 8 : 20, 5, 0.3); floorHit(o.x, o.y, WORLDS[G.world].hue);
   if (G.t - AC.last > 0.04) { AC.last = G.t; tone(PENTA[RUN.bricks % 10] * 1.5, 0.16, 0.14, "triangle"); }
@@ -1452,7 +1536,7 @@ function hurtBoss(dmg) {
   if (boss.shield > 0) { tone(180, 0.1, 0.15, "square"); return; }
   boss.hp -= dmg; boss.hit = 1; addScore(150); shake(0.1);
   if (boss.hp > 0) return;
-  boss.on = false; boss.g.visible = false; stat("bosses", 1); earn(150 + boss.kind * 60); addScore(20000); popup(boss.x, boss.y, 2);
+  boss.on = false; boss.g.visible = false; fxBossDown(); stat("bosses", 1); earn(150 + boss.kind * 60); addScore(20000); popup(boss.x, boss.y, 2);
   for (let i = 0; i < 6; i++) { tmpC2.setHSL((BOSSES[boss.kind].hue + i * 0.08) % 1, 1, 0.6); burst(boss.x + rand(-1, 1), 1, -boss.y + rand(-1, 1), tmpC2, 90, 9, 0.5); shockwave(boss.x, boss.y, tmpC2, 3 + i * 1.5); }
   G.slow = 1.6; G.zoom = 0.07; flash(0.7); shake(0.5); noise(1.4, 0.55, "lowpass", 5000, 60); arpeggio(10, 0); note("💥 BOSS DOWN");
   if (RUN.mode === "rush") { RUN.rush++; if (RUN.rush < 6) { RUN.next = 2.2; drop(0, 1, 5); } }
@@ -1608,7 +1692,7 @@ function goalMet() {
 }
 function complete(win) {
   if (RUN.done) return;
-  RUN.done = true; RUN.win = win; RUN.endT = 1.5; G.slow = 1.2; flash(0.4);
+  RUN.done = true; RUN.win = win; RUN.endT = win ? 2.8 : 1.5; if (win) { volley(14, 0.12); confetti(0, 3, 0, 260, 13); domConfetti(); } G.slow = 1.2; flash(0.4);
   if (win) { banner("✨ CLEAR"); arpeggio(10, 2); for (const b of bumpers) if (b.on) { shockwave(b.x, b.y, b.col, 5); burst(b.x, 0.8, -b.y, b.col, 50, 8, 0.45); } }
   else banner("⏱️ TIME UP");
 }
@@ -1663,6 +1747,7 @@ function newRun(mode, id) {
   let extra = upLv("start");
   for (const m of RUN.mods) if (m[1] === "start") extra = Math.max(extra, m[2] - 1);
   G.spawnQ = extra;
+  fxStart();
   G.hintT = 3.5; show("hint", true); RUN.lastMode = mode; ui(); layout(); caption();
 }
 function dayNumber() { const d = new Date(); return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); }
@@ -1710,7 +1795,7 @@ let tab = "story", world = 0;
 function el(tag, cls, html, onclick) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (onclick) e.onclick = onclick; return e; }
 function openLobby(slot) {
   if (slot !== undefined) { G.slot = slot; SV = loadSave(slot); world = Math.min(5, unlockedUpTo() / 10 | 0); tab = "story"; }
-  resetRun(); G.state = "lobby"; G.auto = false; G.reel = false; G.rec = 0; applyCosmetics(); homeLayout(world); show("cap", false); renderLobby(); ui(); layout();
+  resetRun(); G.state = "lobby"; G.auto = false; G.reel = false; G.rec = 0; applyCosmetics(); homeLayout(world); show("cap", false); renderLobby(); ui(); layout(); fxLobby();
 }
 function unlockedUpTo() { let i = 0; while (i < 59 && SV.stars[i]) i++; return i; }
 function buy(cost, fn) { if (SV.shards < cost) { tone(150, 0.2, 0.2, "square"); return; } SV.shards -= cost; fn(); persist(); arpeggio(4, 4); renderLobby(); }
@@ -1724,7 +1809,9 @@ function renderLobby() {
   const top = $("wallet"); top.textContent = "💰 " + SV.shards.toLocaleString() + "   ⭐ " + totalStars() + "/180   💎 " + SV.col.length + "/48";
   for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("sel", b.dataset.t === tab);
   lobbyBody.textContent = "";
-  if (tab === "story") {
+  $("tabs").firstElementChild.classList.toggle("dot", claimables() > 0);
+  if (tab === "gift") renderGift();
+  else if (tab === "story") {
     const open = unlockedUpTo(), head = el("div", "whead");
     head.append(el("button", "ib", "◀", () => { world = (world + 5) % 6; homeLayout(world); renderLobby(); }), el("div", "", "<b>" + WORLDS[world].i + " " + WORLDS[world].n + "</b><small>" + WORLDS[world].g + "</small>"), el("button", "ib", "▶", () => { world = (world + 1) % 6; homeLayout(world); renderLobby(); }));
     lobbyBody.append(head);
@@ -1797,7 +1884,377 @@ function contentHud() {
   if (hp !== hBoss) { hBoss = hp; bossEl.classList.toggle("hidden", !boss.on); bossBar.style.width = hp + "%"; }
 }
 
+const fx = { intro: 0, introN: 9, introT: 0, comboShow: 0, comboFlip: 0, slotT: 0, slotTick: 0, slotHold: 0, slotOn: false, jackCd: 0, bolt: 0, show: 1, near: 0, tut: 0, tutT: 0, prevBest: 0, record: false, revived: false, level: 0, vib: 0, clock: 0, roll: 0, rollTo: 0, rollMax: 1 };
+const comboEl = $("combo"), comboNum = comboEl.firstElementChild, comboWord = comboEl.lastElementChild;
+const edgeEl = $("edge"), slotEl = $("slotm"), reels = slotEl.querySelectorAll("i"), slotMsg = slotEl.querySelector("b"), nearEl = $("near"), stageEl = $("stagecard"), tutEl = $("tut"), confEl = $("conf"), modalEl = $("modal"), modalBox = $("modalBox");
+const COMBO_TXT = []; for (let i = 0; i < 10000; i++) COMBO_TXT.push("×" + i);
+const WORDS = [[100, "👑 전설"], [75, "🌌 우주급"], [50, "💥 미쳤다"], [35, "🔥 폭주"], [20, "⚡ 대박"], [10, "✨ 좋아"], [3, "COMBO"]];
+const SYM = ["🔮", "💎", "⭐", "🔥", "💰", "7️⃣"];
+const RESULT3 = [0, 0, 0];
+for (let i = 0; i < 40; i++) { const s = document.createElement("span"); s.style.cssText = "left:" + (Math.random() * 100) + "%;background:hsl(" + (i * 37 % 360) + ",100%,65%);animation-delay:" + (Math.random() * 0.6) + "s;animation-duration:" + (1.6 + Math.random()) + "s"; confEl.append(s); }
+function domConfetti() { confEl.classList.remove("go"); void confEl.offsetWidth; confEl.classList.add("go"); }
+function vibrate(p) { if (opt.vibe && !G.auto && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); }
+
+const CN = 360, confData = new Float32Array(CN * 8);
+const confMesh = instanced(new THREE.PlaneGeometry(0.22, 0.13), CN, new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  vertexShader: "attribute vec3 aCol;varying vec3 c;void main(){c=aCol;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}",
+  fragmentShader: "varying vec3 c;void main(){gl_FragColor=vec4(c*1.15,1.);}"
+}));
+let confHead = 0;
+function confetti(x, y, z, n, up) {
+  if (quality >= 2) n >>= 1;
+  for (let i = 0; i < n; i++) {
+    const k = confHead * 8; confHead = (confHead + 1) % CN;
+    const a = Math.random() * 6.283, s = rand(1, 6);
+    confData[k] = x; confData[k + 1] = y; confData[k + 2] = z; confData[k + 3] = Math.cos(a) * s; confData[k + 4] = rand(up * 0.4, up); confData[k + 5] = Math.sin(a) * s; confData[k + 6] = Math.random() * 6; confData[k + 7] = rand(1.4, 2.6);
+  }
+}
+const works = []; for (let i = 0; i < 24; i++) works.push({ on: false, t: 0, x: 0, y: 0, c: 0 });
+function firework(delay, x, y) {
+  for (let i = 0; i < 24; i++) { const w = works[i]; if (w.on) continue; w.on = true; w.t = 0.45 + delay; w.x = x; w.y = y; w.c = Math.random() * PAL.length | 0; return; }
+}
+function volley(n, gap) { for (let i = 0; i < n; i++) firework(i * gap, rand(-4.2, 4.2), rand(-2, 7.5)); }
+const BN = 16, beamData = [];
+for (let i = 0; i < BN; i++) beamData.push({ life: 0, x: 0, y: 0, r: 1, g: 1, b: 1 });
+const beamMesh = instanced(new THREE.CylinderGeometry(0.2, 0.55, 7, 14, 1, true).translate(0, 3.5, 0), BN, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  vertexShader: "attribute vec3 aCol;varying vec3 c;varying float h;void main(){c=aCol;h=position.y/7.;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}",
+  fragmentShader: "varying vec3 c;varying float h;void main(){gl_FragColor=vec4(c*(1.-h)*(1.-h)*.3,1.);}"
+}));
+let beamHead = 0;
+function beam(x, y, col) { const b = beamData[beamHead]; beamHead = (beamHead + 1) % BN; b.life = 0.6; b.x = x; b.y = y; b.r = col.r; b.g = col.g; b.b = col.b; }
+const boltMesh = instanced(boxGeo, 48, new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+const onList = new Int8Array(32);
+function bolts() {
+  let m = 0, n = 0;
+  for (let i = 0; i < bumpers.length && m < 32; i++) if (bumpers[i].on) onList[m++] = i;
+  if (m > 1) for (let a = 0; a < 4; a++) {
+    const p = bumpers[onList[Math.random() * m | 0]], q = bumpers[onList[Math.random() * m | 0]];
+    if (p === q) continue;
+    let px = p.x, py = p.y;
+    for (let s = 1; s <= 8; s++) {
+      const x = p.x + (q.x - p.x) * s / 8 + (s < 8 ? rand(-0.35, 0.35) : 0), y = p.y + (q.y - p.y) * s / 8 + (s < 8 ? rand(-0.35, 0.35) : 0);
+      const dx = x - px, dy = y - py, len = Math.sqrt(dx * dx + dy * dy);
+      dummy.position.set((px + x) / 2, 0.95, -(py + y) / 2); dummy.rotation.set(0, Math.atan2(dy, dx), 0); dummy.scale.set(len, 0.05, 0.05); dummy.updateMatrix(); boltMesh.setMatrixAt(n++, dummy.matrix);
+      px = x; py = y;
+    }
+  }
+  dummy.rotation.set(0, 0, 0);
+  boltMesh.count = n; boltMesh.instanceMatrix.needsUpdate = true;
+}
+const SN = 220, starData = new Float32Array(SN * 4);
+const skyMesh = instanced(quad, SN, glowMat);
+for (let i = 0; i < SN; i++) { starData[i * 4] = rand(-28, 28); starData[i * 4 + 1] = rand(-9, -2); starData[i * 4 + 2] = rand(-32, 24); starData[i * 4 + 3] = rand(0.08, 0.3); const c = PAL[i % PAL.length]; skyMesh.col.setXYZ(i, c.r * 0.8, c.g * 0.8, c.b * 0.8); }
+
+function fxSpace(dt) {
+  const warp = G.fever > 0 ? 16 : 1.2, count = quality >= 2 ? SN >> 1 : SN;
+  for (let i = 0; i < count; i++) {
+    const k = i * 4;
+    starData[k + 2] += warp * dt; if (starData[k + 2] > 24) starData[k + 2] = -32;
+    const s = starData[k + 3];
+    dummy.position.set(starData[k], starData[k + 1], starData[k + 2]); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.scale.set(s, s * (G.fever > 0 ? 7 : 1), 1); dummy.updateMatrix(); skyMesh.setMatrixAt(i, dummy.matrix);
+  }
+  dummy.rotation.set(0, 0, 0);
+  skyMesh.count = count; skyMesh.instanceMatrix.needsUpdate = true; skyMesh.col.needsUpdate = true;
+  let n = 0;
+  for (let i = 0; i < CN; i++) {
+    const k = i * 8; if (confData[k + 7] <= 0) continue;
+    confData[k + 7] -= dt; confData[k + 4] -= 9 * dt; if (confData[k + 4] < -2.2) confData[k + 4] = -2.2;
+    confData[k + 3] *= 1 - dt; confData[k + 5] *= 1 - dt;
+    confData[k] += confData[k + 3] * dt; confData[k + 1] = Math.max(0.05, confData[k + 1] + confData[k + 4] * dt); confData[k + 2] += confData[k + 5] * dt; confData[k + 6] += dt * 7;
+    dummy.position.set(confData[k], confData[k + 1], confData[k + 2]); dummy.rotation.set(confData[k + 6], confData[k + 6] * 0.7, i); dummy.scale.setScalar(Math.min(1, confData[k + 7] * 2)); dummy.updateMatrix(); confMesh.setMatrixAt(n, dummy.matrix);
+    const c = PAL[i % PAL.length]; confMesh.col.setXYZ(n, c.r, c.g, c.b); n++;
+  }
+  dummy.rotation.set(0, 0, 0);
+  commit(confMesh, n);
+  n = 0;
+  for (let i = 0; i < BN; i++) {
+    const b = beamData[i]; if (b.life <= 0) continue;
+    b.life -= dt; const k = Math.max(0, b.life / 0.6);
+    dummy.position.set(b.x, 0, -b.y); dummy.scale.set(0.4 + k, 0.5 + (1 - k) * 0.7, 0.4 + k); dummy.updateMatrix(); beamMesh.setMatrixAt(n, dummy.matrix);
+    beamMesh.col.setXYZ(n, b.r * k, b.g * k, b.b * k); n++;
+  }
+  commit(beamMesh, n);
+  for (let i = 0; i < 24; i++) {
+    const w = works[i]; if (!w.on) continue;
+    w.t -= dt;
+    const col = PAL[w.c];
+    if (w.t <= 0) {
+      w.on = false;
+      burst(w.x, 2.5, -w.y, col, 34, 7, 0.36); burst(w.x, 2.5, -w.y, WHITE, 5, 3, 0.25); shockwave(w.x, w.y, col, 3); beam(w.x, w.y, col);
+      if (!G.auto) { noise(0.25, 0.12, "bandpass", 2600, 500); tone(PENTA[w.c], 0.2, 0.06, "triangle"); }
+    } else if (w.t < 0.45) burst(w.x, 2.5 * (1 - w.t / 0.45), -w.y, col, 1, 0.3, 0.25);
+  }
+}
+
+function fxCombo() {
+  const n = Math.min(9999, G.combo + 1);
+  if (n < 3) return;
+  let word = "";
+  for (let i = 0; i < WORDS.length; i++) if (n >= WORDS[i][0]) { word = WORDS[i][1]; break; }
+  if (!G.auto && G.state === "play" && !G.rec) {
+    comboNum.textContent = COMBO_TXT[n]; if (comboWord.textContent !== word) comboWord.textContent = word;
+    fx.comboShow = 1.3; fx.comboFlip ^= 1; comboEl.className = fx.comboFlip ? "a" : "b"; comboEl.style.color = n >= 50 ? "#ff76d9" : n >= 20 ? "#ffd45f" : "#8ff6ff";
+    if (SV.combo < n) SV.combo = n;
+    fxMission("combo", n, true);
+  }
+  if (n === 10 || n === 20 || n === 35 || n === 50 || n === 75 || n === 100 || n % 250 === 0) {
+    volley(Math.min(5, n / 10 | 0), 0.1); confetti(0, 2, 0, 50, 9); G.zoom = 0.045; flash(0.2); arpeggio(7, n % 7); vibrate(30);
+    if (!G.auto) { earn(n); addScore(n * 100); }
+  }
+  if (n % 25 === 0) spinSlot();
+}
+function fxHit(o) { if (G.count < 14 && G.combo % 5 === 4 || G.fever > 0 && Math.random() < 0.08) beam(o.x, o.y, o.col); if (G.combo % 7 === 0) vibrate(8); fxCombo(); }
+function fxBrick(o) { G.combo = G.comboT > 0 ? G.combo + 1 : 0; G.comboT = 1.2; if (G.count < 8) beam(o.x, o.y, BRICK_COL[Math.abs(o.x * 2 + o.y | 0) % 6]); fxCombo(); }
+function fxFeverStart() { volley(6, 0.12); vibrate([40, 30, 80]); }
+function fxBurst30() { volley(7, 0.18); confetti(0, 3, 0, 260, 13); for (const b of bumpers) if (b.on) beam(b.x, b.y, b.col); domConfetti(); vibrate([80, 40, 80, 40, 200]); }
+function fxBossDown() { volley(18, 0.1); confetti(boss.x, 2, -boss.y, 240, 12); domConfetti(); vibrate([100, 50, 300]); }
+
+function spinSlot() {
+  if (G.auto || G.rec || G.state !== "play" || fx.slotOn || fx.jackCd > 0 || RUN.done) return;
+  fx.slotOn = true; fx.slotT = 1.5; fx.slotTick = 0; fx.slotHold = 0; fx.jackCd = 25;
+  const r = Math.random();
+  if (r < 0.28) RESULT3[0] = RESULT3[1] = RESULT3[2] = r < 0.05 ? 5 : Math.random() * 5 | 0;
+  else if (r < 0.75) { RESULT3[0] = RESULT3[1] = Math.random() * 6 | 0; RESULT3[2] = (RESULT3[0] + 1 + (Math.random() * 5 | 0)) % 6; }
+  else { RESULT3[0] = Math.random() * 6 | 0; RESULT3[1] = (RESULT3[0] + 1) % 6; RESULT3[2] = (RESULT3[0] + 3) % 6; }
+  slotMsg.textContent = "🎰 LUCKY"; slotEl.classList.add("on");
+}
+function jackpot(text) {
+  note(text); G.spawnQ = MAXB - G.count; startFever(); volley(16, 0.08); confetti(0, 4, 0, 300, 14); domConfetti(); flash(0.6); shake(0.4); G.slow = 0.8; G.zoom = 0.07; arpeggio(10, 0); vibrate([100, 40, 100, 40, 300]);
+}
+function payout() {
+  const a = RESULT3[0], trip = a === RESULT3[1] && a === RESULT3[2];
+  let msg;
+  if (trip) {
+    stat("jackpots", 1);
+    if (a === 5) { msg = "💥 MEGA JACKPOT"; earn(500); jackpot(msg); }
+    else if (a === 0) { msg = "🔮 +12"; G.spawnQ += 12; }
+    else if (a === 1) { const k = findCrystal(); msg = k < 0 ? "💰 +400" : "💎 " + COLLECT[k].n; if (k < 0) earn(400); }
+    else if (a === 2) { msg = "⭐ +30,000"; addScore(30000); }
+    else if (a === 3) { msg = "🔥 FEVER"; startFever(); G.fever = 18; }
+    else { msg = "💰 +300"; earn(300); }
+    volley(8, 0.1); domConfetti(); flash(0.35); arpeggio(10, 3); vibrate([60, 30, 120]);
+  } else if (a === RESULT3[1]) { msg = "🔮 +3"; G.spawnQ += 3; earn(30); arpeggio(5, 3); }
+  else { msg = "+1,000"; addScore(1000); arpeggio(2, 1); }
+  slotMsg.textContent = msg;
+}
+function slotStep(dt) {
+  if (!fx.slotOn) return;
+  if (fx.slotT > 0) {
+    fx.slotT -= dt; fx.slotTick -= dt;
+    if (fx.slotTick <= 0) {
+      fx.slotTick = 0.07;
+      for (let i = 0; i < 3; i++) reels[i].textContent = fx.slotT < 0.9 - i * 0.35 ? SYM[RESULT3[i]] : SYM[Math.random() * 6 | 0];
+      tone(900, 0.03, 0.05, "square");
+    }
+    if (fx.slotT <= 0) { for (let i = 0; i < 3; i++) reels[i].textContent = SYM[RESULT3[i]]; fx.slotHold = 1.3; payout(); }
+  } else { fx.slotHold -= dt; if (fx.slotHold <= 0) { fx.slotOn = false; slotEl.classList.remove("on"); } }
+}
+
+const JOURNEY = [[10, "🎁 첫 선물 · 공 +6", () => { G.spawnQ += 6; earn(60); }], [30, "🎰 행운 슬롯", () => { fx.jackCd = 0; spinSlot(); }], [65, "💥 웰컴 잭팟 · 공 30개", () => jackpot("💥 웰컴 잭팟")], [120, "📦 보물 상자 +1", () => { SV.chests++; volley(6, 0.15); }], [190, "✖️2 골든 타임", () => { RUN.dbl = 30; volley(10, 0.2); startFever(); }], [300, "👑 5분 보상 · 황금 상자 +3", () => { SV.chests += 3; SV.spins += 2; jackpot("👑 5분 돌파"); }]];
+function journeyStep(dt) {
+  SV.playSec += dt;
+  const j = JOURNEY[SV.journey];
+  if (j && SV.playSec >= j[0]) {
+    SV.journey++; j[2](); note(j[1]); arpeggio(8, 2); persist();
+  } else if (!j && SV.playSec >= SV.bonusAt) { SV.bonusAt = SV.playSec + 75; fx.jackCd = 0; spinSlot(); }
+}
+function nearText() {
+  const j = JOURNEY[SV.journey];
+  if (j) return "🎁 " + Math.max(1, Math.ceil(j[0] - SV.playSec)) + "초";
+  if ((RUN.mode === "endless" || RUN.mode === "time") && !fx.record && fx.prevBest) return "👑 -" + Math.max(0, fx.prevBest - G.score).toLocaleString();
+  return "🎰 " + Math.max(1, Math.ceil(SV.bonusAt - SV.playSec)) + "초";
+}
+
+const MISSIONS = [["hits", "범퍼 맞히기", 200], ["bricks", "벽돌 부수기", 60], ["combo", "콤보 달성", 100], ["plays", "게임 하기", 4], ["fevers", "피버 터뜨리기", 3], ["items", "아이템 먹기", 8], ["jackpots", "슬롯 3개 맞추기", 1], ["bursts", "공 30개 만들기", 1]];
+const RANKS = ["새싹", "견습", "수정 수집가", "범퍼 장인", "멀티볼 고수", "폭죽 마스터", "크리스털 로드", "전설", "신화"];
+const needXp = lv => 120 + lv * 60;
+function daily() {
+  const k = dayNumber();
+  if (SV.mis.day !== k) SV.mis = { day: k, v: [0, 0, 0], got: [0, 0, 0], all: 0 };
+  return SV.mis;
+}
+function missionOf(i) { return MISSIONS[(dayNumber() * 3 + i * 3) % MISSIONS.length]; }
+function fxMission(kind, n, max) {
+  if (G.auto || G.slot < 0) return;
+  const m = daily();
+  for (let i = 0; i < 3; i++) {
+    const d = missionOf(i); if (d[0] !== kind || m.v[i] >= d[2]) continue;
+    m.v[i] = Math.min(d[2], max ? Math.max(m.v[i], n) : m.v[i] + n);
+    if (m.v[i] >= d[2] && G.state === "play") { note("✅ 미션 · " + d[1]); arpeggio(6, 4); }
+  }
+}
+
+function modal(html) { modalBox.innerHTML = html; modalEl.classList.remove("hidden"); }
+function closeModal() { modalEl.classList.add("hidden"); if (G.state === "lobby") renderLobby(); else if (G.state === "over") resultButtons(); }
+function modalButton(label, fn) { const b = el("button", "main", label, fn); modalBox.append(b); return b; }
+function prize(big) {
+  const r = Math.random();
+  if (r < (big ? 0.45 : 0.25)) { const k = findCrystal(); if (k >= 0) return "💎 " + COLLECT[k].n; }
+  if (r < 0.55) { const n = (big ? 500 : 120) + (Math.random() * 10 | 0) * 30; SV.shards += n; return "💰 +" + n; }
+  if (r < 0.68) { SV.spins++; return "🎡 룰렛 +1"; }
+  if (r < 0.78) { const i = PALS.findIndex((p, k) => !SV.pals.includes(k)); if (i >= 0) { SV.pals.push(i); return "🎨 새 공 색 · " + PALS[i][0]; } }
+  if (r < 0.86) { const i = SKINS.findIndex((p, k) => !SV.skins.includes(k)); if (i >= 0) { SV.skins.push(i); return "🏓 새 플리퍼 · " + SKINS[i][0]; } }
+  const n = big ? 900 : 260; SV.shards += n; return "💰 +" + n;
+}
+function openChest() {
+  if (SV.chests <= 0) return;
+  SV.chests--; stat("chests", 1);
+  const rare = Math.random() < 0.15, got = prize(rare); persist();
+  modal("<div class='chest'>" + (rare ? "👑" : "📦") + "</div><h2>두근두근…</h2>");
+  for (let i = 0; i < 6; i++) tone(200 + i * 80, 0.1, 0.12, "square", 0, AC.ctx ? AC.ctx.currentTime + i * 0.14 : 0);
+  setTimeout(() => {
+    modalBox.innerHTML = "<div class='pop'>" + (rare ? "🌟" : "✨") + "</div><h2>" + got + "</h2>" + (rare ? "<p>황금 상자!</p>" : "");
+    domConfetti(); arpeggio(10, rare ? 0 : 3); vibrate([50, 30, 100]);
+    if (SV.chests > 0) modalButton("📦 하나 더 (" + SV.chests + ")", openChest);
+    modalButton("✓", closeModal);
+  }, 950);
+}
+const WHEEL = [["💰100", () => SV.shards += 100], ["📦+1", () => SV.chests++], ["💰300", () => SV.shards += 300], ["💎", () => { if (findCrystal() < 0) SV.shards += 400; }], ["💰150", () => SV.shards += 150], ["📦+2", () => SV.chests += 2], ["💰1000", () => SV.shards += 1000], ["🎡+1", () => SV.spins++]];
+function openWheel() {
+  modal("<h2>🎡 행운 룰렛</h2><div class='wwrap'><em>▼</em><div id='wheel'>" + WHEEL.map((w, i) => "<span style='transform:rotate(" + (i * 45 + 22.5) + "deg)'>" + w[0] + "</span>").join("") + "</div></div><p>남은 횟수 " + SV.spins + "</p>");
+  if (SV.spins > 0) {
+    const go = modalButton("돌리기", () => {
+      go.disabled = true; SV.spins--;
+      const r = Math.random(), k = r < 0.04 ? 6 : r < 0.12 ? 3 : r < 0.2 ? 5 : [0, 1, 2, 4, 7][Math.random() * 5 | 0];
+      WHEEL[k][1](); persist();
+      $("wheel").style.transform = "rotate(" + (360 * 5 - (k * 45 + 22.5)) + "deg)";
+      for (let i = 0; i < 18; i++) tone(700, 0.04, 0.08, "square", 0, AC.ctx ? AC.ctx.currentTime + i * i * 0.008 : 0);
+      setTimeout(() => { domConfetti(); arpeggio(8, 2); vibrate(80); go.textContent = "🎉 " + WHEEL[k][0]; setTimeout(openWheel, 1100); }, 2800);
+    });
+  }
+  modalButton("✓", closeModal);
+}
+const ATT = [["💰150", () => SV.shards += 150], ["📦 상자", () => SV.chests++], ["💰300", () => SV.shards += 300], ["🎡 룰렛 2", () => SV.spins += 2], ["💰500", () => SV.shards += 500], ["📦 상자 2", () => SV.chests += 2], ["👑 상자 4 + 💎", () => { SV.chests += 4; findCrystal(); }]];
+function attendance() {
+  const k = dayNumber();
+  if (SV.att.day === k) return;
+  const d = SV.att.n % 7;
+  SV.att.day = k; SV.att.n++; SV.spins++; ATT[d][1](); persist();
+  modal("<h2>📅 출석 " + SV.att.n + "일</h2><div class='att'>" + ATT.map((a, i) => "<span class='" + (i < d ? "done" : i === d ? "now" : "") + "'><small>" + (i + 1) + "일</small>" + a[0] + "</span>").join("") + "</div><p>무료 룰렛 +1</p>");
+  modalButton("받기", closeModal); domConfetti();
+}
+function claimables() {
+  const m = daily(); let n = SV.chests + SV.spins;
+  for (let i = 0; i < 3; i++) if (m.v[i] >= missionOf(i)[2] && !m.got[i]) n++;
+  return n;
+}
+function renderGift() {
+  const m = daily(), lv = SV.lv;
+  const head = row("🏅", "Lv." + (lv + 1) + " " + RANKS[Math.min(RANKS.length - 1, lv / 4 | 0)], SV.xp + " / " + needXp(lv) + " XP", "");
+  head.append(el("em", "bar", "<s style='width:" + (SV.xp / needXp(lv) * 100) + "%'></s>"));
+  lobbyBody.append(head, row("📦", "보물 상자 × " + SV.chests, "3판마다 1개", SV.chests > 0 ? "열기" : "", openChest, SV.chests > 0), row("🎡", "행운 룰렛 × " + SV.spins, "매일 무료 1회", "열기", openWheel, SV.spins > 0), el("h3", "", "📋 오늘의 미션"));
+  for (let i = 0; i < 3; i++) {
+    const d = missionOf(i), done = m.v[i] >= d[2];
+    const r = row(m.got[i] ? "✅" : "🎯", d[1], m.v[i] + " / " + d[2] + " · 💰200", done && !m.got[i] ? "받기" : "", () => { m.got[i] = 1; SV.shards += 200; if (m.got[0] && m.got[1] && m.got[2] && !m.all) { m.all = 1; SV.chests += 2; note("📦 +2"); } persist(); arpeggio(8, 3); domConfetti(); renderLobby(); }, done && !m.got[i]);
+    r.append(el("em", "bar", "<s style='width:" + (m.v[i] / d[2] * 100) + "%'></s>"));
+    lobbyBody.append(r);
+  }
+  lobbyBody.append(el("h3", "", "🚀 첫 5분 여정"));
+  JOURNEY.forEach((j, i) => lobbyBody.append(row(i < SV.journey ? "✅" : "🔒", j[1], j[0] + "초 플레이", "", null, i === SV.journey)));
+  lobbyBody.append(el("h3", "", "📊 내 기록"), row("👑", "최고 점수", SV.best.toLocaleString(), ""), row("⚡", "최고 콤보", "×" + SV.combo, ""), row("🔮", "최다 공", SV.balls + "개", ""), row("⏳", "플레이 시간", (SV.playSec / 60 | 0) + "분", ""));
+}
+
+const reviveCost = () => 200;
+function canRevive() { return !RUN.win && !fx.revived && G.lives <= 0 && G.slot >= 0 && SV.shards >= reviveCost(); }
+function revive() {
+  if (!canRevive()) return;
+  SV.shards -= reviveCost(); fx.revived = true; persist();
+  clearBalls(); G.state = "play"; G.lives = 1; G.relaunch = 0; G.save = 10; RUN.done = false; RUN.shards = 0; RUN.lost++; acc = 0;
+  serve(); G.spawnQ = 5; ui(); layout(); volley(8, 0.1); note("💖 부활");
+}
+function resultButtons() {
+  $("revive").classList.toggle("hidden", !canRevive()); $("revive").textContent = "💖 이어하기 💰" + reviveCost();
+  $("chestBtn").classList.toggle("hidden", !(SV.chests > 0)); $("chestBtn").textContent = "📦 상자 열기 (" + SV.chests + ")";
+}
+function fxResult() {
+  if (G.slot < 0) return;
+  const score = G.score, isNew = score > fx.prevBest && score > 0 && (RUN.mode === "endless" || RUN.mode === "time");
+  const gain = 30 + Math.min(300, score / 600 | 0) + (RUN.win ? 60 : 0);
+  SV.xp += gain;
+  let ups = 0;
+  while (SV.xp >= needXp(SV.lv)) { SV.xp -= needXp(SV.lv); SV.lv++; ups++; SV.shards += 100 + SV.lv * 20; SV.chests++; }
+  SV.runs++; if (SV.runs % 3 === 0) SV.chests++;
+  persist();
+  const stars3 = RUN.mode === "story" && RUN.win ? startStars() : 0;
+  let h = "<div id='rscore'>0</div>";
+  if (stars3) { h += "<div class='rstars'>"; for (let i = 0; i < 3; i++) h += "<i style='animation-delay:" + (0.35 + i * 0.3) + "s' class='" + (i < stars3 ? "on" : "") + "'>★</i>"; h += "</div>"; }
+  if (isNew) h += "<div class='badge'>👑 NEW RECORD</div>";
+  if (ups) h += "<div class='badge'>🏅 LEVEL UP " + (SV.lv + 1) + " · 📦 +" + ups + "</div>";
+  h += "<div class='bar'><s style='width:" + (SV.xp / needXp(SV.lv) * 100) + "%'></s></div><small>+" + gain + " XP · 다음 레벨까지 " + (needXp(SV.lv) - SV.xp) + "</small>";
+  if (!isNew && fx.prevBest > score && score > fx.prevBest * 0.6) h += "<div class='badge'>🔥 기록까지 " + (fx.prevBest - score).toLocaleString() + "점!</div>";
+  $("result").insertAdjacentHTML("afterbegin", h);
+  fx.roll = 0; fx.rollTo = score; fx.rollMax = 1.1;
+  if (RUN.win || isNew || ups) { domConfetti(); volley(10, 0.15); }
+  resultButtons();
+}
+function fxLobby() { fx.slotOn = false; slotEl.classList.remove("on"); if (G.slot >= 0) { daily(); persist(); attendance(); renderLobby(); } }
+function fxStart() {
+  fx.prevBest = RUN.mode === "time" ? SV.time : SV.best; fx.record = false; fx.revived = false; fx.intro = 1; fx.introN = 0; fx.introT = 0; fx.jackCd = 0; fx.near = 0;
+  if (SV.playSec < 60) G.need = 4;
+  const d = RUN.def;
+  stageEl.innerHTML = RUN.mode === "story" ? "<small>" + WORLDS[d.w].i + " " + (d.w + 1) + "-" + (d.i + 1) + "</small><b>" + d.name + "</b><span>" + goalText() + "</span>" : "<small>READY</small><b>" + (RUN.mode === "rush" ? "👹 보스 러시" : RUN.mode === "daily" ? "📅 오늘의 도전" : RUN.mode === "time" ? "⏱️ 타임어택" : "♾️ 무한 모드") + "</b><span>GO!</span>";
+  stageEl.classList.remove("go"); void stageEl.offsetWidth; stageEl.classList.add("go");
+  fx.tut = SV.playSec < 20 ? 1 : 0; fx.tutT = 1.8;
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
+}
+const TUT = [() => touchMode ? "👆 화면 왼쪽·오른쪽 터치 = 플리퍼" : "⌨️ A · D 또는 ← → = 플리퍼", () => "💥 범퍼를 맞히면 공이 늘어요", () => "🔮 30개가 되면 폭발!"];
+function tutStep(dt) {
+  if (!fx.tut) return;
+  fx.tutT -= dt;
+  if (fx.tutT > 0) return;
+  if (fx.tut > TUT.length) { fx.tut = 0; tutEl.classList.remove("on"); return; }
+  tutEl.textContent = TUT[fx.tut - 1](); tutEl.classList.add("on"); fx.tut++; fx.tutT = 3;
+}
+function fxReset() {
+  for (let i = 0; i < CN; i++) confData[i * 8 + 7] = 0;
+  for (let i = 0; i < 24; i++) works[i].on = false;
+  for (let i = 0; i < BN; i++) beamData[i].life = 0;
+  boltMesh.count = 0; fx.comboShow = 0; comboEl.className = ""; fx.slotOn = false; slotEl.classList.remove("on"); tutEl.classList.remove("on"); fx.tut = 0; stageEl.classList.remove("go"); fx.intro = 0; fx.introN = 99; nearEl.textContent = ""; edgeEl.className = ""; fx.rollTo = 0; modalEl.classList.add("hidden");
+}
+function fxStep(dt, real) {
+  fxSpace(dt);
+  const live = G.state === "play" && !G.paused;
+  fx.bolt -= dt;
+  if (fx.bolt <= 0) { fx.bolt = 0.07; if (G.fever > 0 && quality < 3) bolts(); else boltMesh.count = 0; }
+  if (G.auto && (G.state === "title" || G.state === "play") && !capturing) {
+    fx.show -= dt;
+    if (fx.show <= 0) { fx.show = G.state === "title" ? 1.4 : G.fever > 0 ? 0.4 : 1.6; firework(0, rand(-4.2, 4.2), rand(-2, 7.5)); if (G.reel && G.count >= 30) confetti(0, 4, 0, 60, 11); }
+  }
+  if (fx.introN < bumpers.length) {
+    fx.introT -= real;
+    if (fx.introT <= 0) { fx.introT = 0.09; const b = bumpers[fx.introN++]; if (b.on) { b.hit = 1; shockwave(b.x, b.y, b.col, 3); beam(b.x, b.y, b.col); tone(PENTA[fx.introN % 10], 0.15, 0.1, "sine"); } }
+  }
+  if (fx.intro > 0) fx.intro = Math.max(0, fx.intro - real * 1.2);
+  if (fx.rollTo > 0 && G.state === "over") {
+    fx.roll = Math.min(fx.rollMax, fx.roll + real);
+    const k = fx.roll / fx.rollMax, e = $("rscore");
+    if (e) e.textContent = Math.round(fx.rollTo * (1 - (1 - k) * (1 - k))).toLocaleString();
+    if ((fx.roll * 20 & 1) === 0) tone(1200, 0.02, 0.03, "square");
+    if (k >= 1) { fx.rollTo = 0; arpeggio(5, 5); }
+  }
+  if (fx.comboShow > 0) { fx.comboShow -= real; if (fx.comboShow <= 0 || !live) { fx.comboShow = 0; comboEl.className = ""; } }
+  const edge = G.state === "play" && !G.rec ? G.count >= 30 ? "max" : G.fever > 0 ? "on" : "" : "";
+  if (edgeEl.className !== edge) edgeEl.className = edge;
+  if (!live || G.auto || G.slot < 0) return;
+  if (fx.jackCd > 0) fx.jackCd -= dt;
+  slotStep(real); tutStep(real);
+  if (RUN.done) return;
+  journeyStep(real);
+  if (!fx.record && (RUN.mode === "endless" || RUN.mode === "time") && fx.prevBest > 0 && G.score > fx.prevBest) { fx.record = true; note("👑 NEW RECORD"); volley(10, 0.12); domConfetti(); arpeggio(10, 2); }
+  fx.near -= real;
+  if (fx.near <= 0) { fx.near = 0.25; const t = nearText(); if (nearEl.textContent !== t) nearEl.textContent = t; }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "play" && !G.auto) { releaseAll(); G.paused = true; ui(); persist(); } });
+$("revive").onclick = () => { audioInit(); revive(); };
+$("chestBtn").onclick = () => { audioInit(); openChest(); };
+$("restart").onclick = () => { audioInit(); if (G.auto || G.slot < 0) toTitle(); else retry(); };
+$("full").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
+if (!document.documentElement.requestFullscreen) $("full").classList.add("hidden");
+
 window.CP = {
+  fx, spinSlot, openChest, openWheel, finishRun,
   RUN, boss, bricks, newRun, openLobby, stageDef, save: () => SV, bricksLeft: () => brickCount,
   G, balls, flippers, camera, fit, opt, manual: false,
   step(sec, quiet) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) update(1 / 60); if (!quiet) draw(); },
