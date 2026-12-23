@@ -46,7 +46,13 @@ body:not(.touch) .pad,body:not(.touch) #joy{display:none}
 .ov>.box{margin:auto;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:12px}
 .ov *{touch-action:manipulation}
 .dim{background:#05030fcc;backdrop-filter:blur(5px)}
-#title h1{font-size:clamp(44px,14vmin,92px);line-height:1.02;text-align:center;font-weight:900;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#6ff0ff 28%,#b98bff 45%,#ff76d9 60%,#fff 75%,#6ff0ff 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;filter:drop-shadow(0 0 18px #7a5cffaa)}
+#title h1{width:100%;display:flex;justify-content:center;filter:drop-shadow(0 0 16px #7a5cffaa);animation:float 3.2s ease-in-out infinite}
+#logoP,#logoL{display:block;height:auto}
+#logoP{width:min(100%,430px,48vh)}
+#logoL{display:none}
+body.land #logoP{display:none}
+body.land #logoL{display:block;width:min(100%,640px,110vh)}
+@keyframes float{50%{transform:translateY(-6px)}}
 @keyframes shine{to{background-position:-250% 0}}
 .ov#title{background:radial-gradient(ellipse 80% 60% at 50% 48%,#05030fb0,#05030f20 80%)}
 .sub{letter-spacing:.5em;font-size:12px;opacity:.75;padding-left:.5em}
@@ -176,8 +182,6 @@ body.dare #near{font-size:14px}
 #pager.hidden{display:none}
 #card{aspect-ratio:4/5;height:auto;width:min(100%,260px,32vh)}
 #gal{grid-template-columns:repeat(4,1fr)}
-body.land #title h1 br{display:none}
-body.land #title h1{font-size:clamp(34px,13vmin,80px)}
 body.land #title .box{gap:8px;width:min(100%,640px)}
 body.land #over .box{flex-wrap:nowrap;align-items:center;width:min(100%,760px);gap:18px}
 body.land #card{width:min(32vw,66vh)}
@@ -235,7 +239,7 @@ body.land .stage{padding:3px 2px}
 <div id="tut"></div>
 <div class="ov" id="title"><div class="box">
 <div class="sub">CRYSTAL PINBALL</div>
-<h1>크리스털<br>핀볼</h1>
+<h1 aria-label="크리스털 핀볼"><img id="logoP" alt=""><img id="logoL" alt=""></h1>
 <div id="hook"></div>
 <button class="main" id="dare">⚡ 30개 도전</button>
 <button class="main alt" id="start">▶ 시작</button>
@@ -299,6 +303,7 @@ body.land .stage{padding:3px 2px}
 <div id="conf"></div>
 <script type="module">
 import * as THREE from "./three.module.min.js";
+import { IMG, MESH } from "./art.js";
 
 THREE.ColorManagement.enabled = false;
 
@@ -326,10 +331,34 @@ const tmpC = new THREE.Color(), tmpC2 = new THREE.Color();
 const dummy = new THREE.Object3D();
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), M = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
 
+function artTex(src) {
+  const img = new Image(), t = new THREE.Texture(img);
+  img.onload = () => { t.needsUpdate = true; };
+  img.src = src; return t;
+}
+for (const [id, key, w, h] of [["logoP", "titleP", 760, 500], ["logoL", "titleL", 1100, 250]]) { const e = $(id); e.width = w; e.height = h; e.onload = () => queueFit(); e.src = IMG[key]; }
+const texTable = artTex(IMG.table), texCave = artTex(IMG.cave), texMetal = artTex(IMG.mcMetal), texGem = artTex(IMG.mcGem);
+texTable.anisotropy = 4;
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+function artGeo(name) {
+  const m = MESH[name], g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(new Int16Array(bytes(m[0]).buffer), v => v / 4096), 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(Float32Array.from(new Int8Array(bytes(m[1]).buffer), v => v / 127), 3));
+  g.setAttribute("aPart", new THREE.BufferAttribute(Float32Array.from(bytes(m[2])), 1));
+  return g;
+}
+function artMat(color, tinted) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: new THREE.Color(color) }, uGlow: { value: 0 }, uTime, mMetal: { value: texMetal }, mGem: { value: texGem } },
+    defines: tinted ? { TINTED: "" } : {},
+    vertexShader: "attribute float aPart;\n#ifdef TINTED\nattribute vec3 aCol;\n#endif\nuniform vec3 uCol;varying vec3 n,w,c;varying float k;void main(){vec4 p=vec4(position,1.);vec3 nn=normal;c=uCol;\n#ifdef TINTED\nc=aCol;\n#endif\n#ifdef USE_INSTANCING\np=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;\n#endif\np=modelMatrix*p;w=p.xyz;n=normalize(mat3(viewMatrix)*mat3(modelMatrix)*nn);k=aPart;gl_Position=projectionMatrix*viewMatrix*p;}",
+    fragmentShader: "uniform sampler2D mMetal,mGem;uniform float uGlow,uTime;varying vec3 n,w,c;varying float k;void main(){vec3 N=normalize(n);vec2 q=N.xy*.48+.5;float f=pow(1.-clamp(abs(N.z),0.,1.),2.);vec3 col;if(k<.5){col=texture2D(mMetal,q).rgb*mix(vec3(.8),c,.3)+c*f*.18;}else if(k<1.5){vec3 m=texture2D(mGem,q).rgb;float s=smoothstep(.86,1.,m.g);float band=smoothstep(.9,1.,sin((w.x+w.y*3.+w.z)*1.9-uTime*2.2));col=c*(.08+m*m*.95+m*.12)+s*.32+f*(c*.45+.06)+band*(c*.25+.06);}else if(k<2.5){col=texture2D(mMetal,q).rgb*.14+c*f*.2;}else{col=c*(.95+.15*sin(uTime*3.+w.x+w.z));}col+=(c*.8+.25)*uGlow;gl_FragColor=vec4(col,1.);}"
+  });
+}
 const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-  uniforms: { uTime, uFever, uC1: { value: new THREE.Vector3(0.05, 0.02, 0.14) }, uC2: { value: new THREE.Vector3(0, 0.06, 0.09) } }, depthWrite: false, depthTest: false,
+  uniforms: { uTime, uFever, uAsp: { value: 1 }, uCave: { value: texCave }, uC1: { value: new THREE.Vector3(0.05, 0.02, 0.14) }, uC2: { value: new THREE.Vector3(0, 0.06, 0.09) } }, depthWrite: false, depthTest: false,
   vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-  fragmentShader: "uniform float uTime,uFever;uniform vec3 uC1,uC2;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}void main(){vec2 p=v*2.-1.;float a=sin(p.x*2.3+uTime*.25+sin(p.y*3.1+uTime*.2))*.5+.5;float b=sin(p.y*2.7-uTime*.18+sin(p.x*4.))*.5+.5;vec3 c=vec3(.02,.012,.06)+uC1*a+uC2*b;c+=uFever*vec3(.12,.0,.09)*(.6+.4*sin(uTime*6.+p.y*5.));vec2 q=gl_FragCoord.xy/34.;vec2 g=floor(q);float s=step(.93,h(g))*smoothstep(.09,0.,length(fract(q)-vec2(.25)-.5*vec2(h(g+3.),h(g+5.))));c+=s*(.45+.35*sin(uTime*3.+h(g+7.)*30.));gl_FragColor=vec4(c,1.);}"
+  fragmentShader: "uniform float uTime,uFever,uAsp;uniform vec3 uC1,uC2;uniform sampler2D uCave;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}void main(){vec2 u=(v-.5)*vec2(min(1.,uAsp),min(1.,1./uAsp))*.96+.5;u+=vec2(sin(uTime*.11),cos(uTime*.09))*.012;vec3 t=texture2D(uCave,u).rgb;float a=sin(v.x*4.6+uTime*.25+sin(v.y*6.2+uTime*.2))*.5+.5;float l=dot(t,vec3(.3,.5,.2));vec3 tint=normalize(uC1+uC2+.03)*1.7;vec3 c=mix(t,l*tint,.42)*(.62+.2*a)+uC1*a*.35+uC2*(1.-a)*.35;c+=uFever*vec3(.12,.0,.09)*(.6+.4*sin(uTime*6.+v.y*10.));vec2 q=gl_FragCoord.xy/34.;vec2 g=floor(q);float s=step(.94,h(g))*smoothstep(.09,0.,length(fract(q)-vec2(.25)-.5*vec2(h(g+3.),h(g+5.))));c+=s*(.4+.35*sin(uTime*3.+h(g+7.)*30.));gl_FragColor=vec4(c*.5,1.);}"
 }));
 bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
@@ -338,20 +367,16 @@ const outline = new THREE.Shape();
 outline.moveTo(-5, -9); outline.lineTo(-5, 5.5); outline.absellipse(0, 5.5, 5, 3.5, Math.PI, 0, true); outline.lineTo(5, -9); outline.closePath();
 const floorGeo = new THREE.ShapeGeometry(outline, 32); floorGeo.rotateX(-Math.PI / 2);
 const floor = new THREE.Mesh(floorGeo, new THREE.ShaderMaterial({
-  uniforms: { uTime, uFever, uHit: { value: hitU }, uBase: { value: new THREE.Vector3(0.018, 0.026, 0.075) }, uHue: { value: 0.55 } },
+  uniforms: { uTime, uFever, uTab: { value: texTable }, uHit: { value: hitU }, uBase: { value: new THREE.Vector3(0.018, 0.026, 0.075) }, uHue: { value: 0.55 } },
   vertexShader: "varying vec3 w;varying vec3 e;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;e=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
-  fragmentShader: `uniform float uTime,uFever,uHue;uniform vec3 uBase;uniform vec4 uHit[8];varying vec3 w,e;
-vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
+  fragmentShader: `uniform float uTime,uFever,uHue;uniform vec3 uBase;uniform vec4 uHit[8];uniform sampler2D uTab;varying vec3 w,e;
 vec3 hue(float t){return .5+.5*cos(6.283*(t+vec3(0.,.33,.67)));}
-void main(){vec2 p=w.xz*.75;vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;vec2 id=vec2(0.);
-for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 o=h2(i+g);vec2 r=g+o-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d;}
-float edge=1.-smoothstep(0.,.07,d2-d1);float k=h2(id).x;
-vec3 c=uBase*(1.+k);
-c+=edge*hue(uHue+.15*sin(uTime*.3+w.z*.2)+uFever*uTime*.5)*(.10+.12*uFever);
-c+=pow(max(0.,sin(k*40.+uTime*1.4+dot(normalize(e).xz,vec2(9.,13.)))),24.)*.16;
-for(int j=0;j<8;j++){float a=uHit[j].z;if(a<1.2){float r=length(w.xz-uHit[j].xy);vec3 hc=hue(uHit[j].w);float ring=exp(-pow((r-a*7.)*2.2,2.));float glow=exp(-r*.9)*exp(-a*5.);c+=hc*(ring*(.55+edge*1.2)*(1.2-a)*.55+glow*.9);}}
-float fr=pow(1.-clamp(normalize(e).y,0.,1.),3.);c+=vec3(.15,.25,.5)*fr*.5;
-c+=vec3(.05,.07,.12)*smoothstep(.9,1.,sin((w.x*.7+w.z*.35)-uTime*.5));
+void main(){vec3 t=texture2D(uTab,vec2((w.x+5.)/10.,(9.-w.z)/18.)).rgb;float l=max(t.r,max(t.g,t.b));float edge=smoothstep(.3,.8,l);
+vec3 c=t*mix(vec3(1.),hue(uHue)*1.5+.25,.28)*.58+uBase*.6;
+c+=t*edge*(.12+.1*sin(uTime*2.+w.z*.8)+.45*uFever*(.5+.5*sin(uTime*9.+w.z*1.5)));
+c+=edge*hue(uHue+uTime*.5)*.16*uFever;
+for(int j=0;j<8;j++){float a=uHit[j].z;if(a<1.2){float r=length(w.xz-uHit[j].xy);vec3 hc=hue(uHit[j].w);float ring=exp(-pow((r-a*7.)*2.2,2.));float glow=exp(-r*.9)*exp(-a*5.);c+=hc*(ring*(.35+edge*1.4)*(1.2-a)*.55+glow*.8);}}
+float fr=pow(1.-clamp(normalize(e).y,0.,1.),3.);c+=vec3(.15,.25,.5)*fr*.35;
 gl_FragColor=vec4(c,1.);}`
 }));
 scene.add(floor);
@@ -381,45 +406,51 @@ for (const m of [-1, 1]) {
   seg(3.7 * m, -4.4, 2.7 * m, -5, 0);
 }
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-const wallGlass = new THREE.InstancedMesh(boxGeo, glassMat(0x6fb8ff, 0.9, 0.12), segs.length);
+const wallGlass = new THREE.InstancedMesh(artGeo("rail"), artMat(0x3670c4), segs.length);
 const wallNeon = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), segs.length);
 segs.forEach((s, i) => {
   const dx = s.bx - s.ax, dy = s.by - s.ay, l = Math.hypot(dx, dy);
-  dummy.position.set((s.ax + s.bx) / 2, 0.3, -(s.ay + s.by) / 2); dummy.rotation.set(0, Math.atan2(dy, dx), 0); dummy.scale.set(l + 0.08, 0.6, 0.14); dummy.updateMatrix(); wallGlass.setMatrixAt(i, dummy.matrix);
+  dummy.position.set((s.ax + s.bx) / 2, 0.3, -(s.ay + s.by) / 2); dummy.rotation.set(0, Math.atan2(dy, dx), 0); dummy.scale.set(l + 0.08, 1, 1); dummy.updateMatrix(); wallGlass.setMatrixAt(i, dummy.matrix);
   dummy.position.y = 0.63; dummy.scale.set(l + 0.06, 0.06, 0.08); dummy.updateMatrix(); wallNeon.setMatrixAt(i, dummy.matrix);
   s.col = s.type === 1 ? PAL[1] : PAL[s.ax < 0 ? 0 : 2];
   wallNeon.setColorAt(i, tmpC.copy(s.col).multiplyScalar(0.85));
 });
 scene.add(wallGlass, wallNeon);
 dummy.rotation.set(0, 0, 0);
+const postAt = new Map();
+segs.forEach((s, i) => {
+  const arc = i >= 1 && i <= 22;
+  if (!arc || i % 4 === 1) postAt.set(s.ax.toFixed(1) + "," + s.ay.toFixed(1), [s.ax, s.ay]);
+  if (!arc) postAt.set(s.bx.toFixed(1) + "," + s.by.toFixed(1), [s.bx, s.by]);
+});
+const posts = new THREE.InstancedMesh(artGeo("post"), artMat(0x5a93d8), postAt.size);
+let postN = 0;
+for (const p of postAt.values()) { dummy.position.set(p[0], 0, -p[1]); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); posts.setMatrixAt(postN++, dummy.matrix); }
+scene.add(posts);
 
 const bumpers = [[0, 5.3, 0.72, 0.52], [-2.2, 3.1, 0.72, 0.86], [2.2, 3.1, 0.72, 0.13], [0, 1.2, 0.66, 0.72], [-3.55, 0.3, 0.45, 0.36], [3.55, 0.3, 0.45, 0.02]].map(a => ({ x: a[0], y: a[1], r: a[2], hue: a[3], on: true, move: 0, bx: a[0], hit: 0, fx: -9, col: new THREE.Color().setHSL(a[3], 1, 0.62) }));
-const crysGeo = new THREE.IcosahedronGeometry(1, 0), coreGeo = new THREE.OctahedronGeometry(0.5, 0), torusGeo = new THREE.TorusGeometry(1.08, 0.06, 8, 40);
+const coreGeo = new THREE.OctahedronGeometry(0.5, 0), torusGeo = new THREE.TorusGeometry(1.08, 0.06, 8, 40);
+const bumpBaseGeo = artGeo("bumperBase"), bumpGemGeo = artGeo("bumperGem");
 for (const b of bumpers) {
   const g = new THREE.Group(); g.position.set(b.x, 0, -b.y);
-  b.shell = new THREE.Mesh(crysGeo, glassMat(b.col, 1.6, 0.3)); b.shell.position.y = 0.62; b.shell.scale.setScalar(b.r * 0.92);
-  b.core = new THREE.Mesh(coreGeo, addMat(b.col)); b.core.position.y = 0.62; b.core.scale.setScalar(b.r * 0.9);
-  b.ring = new THREE.Mesh(torusGeo, addMat(b.col)); b.ring.rotation.x = Math.PI / 2; b.ring.position.y = 0.12; b.ring.scale.setScalar(b.r);
-  g.add(b.shell, b.core, b.ring); scene.add(g); b.g = g;
+  b.shell = new THREE.Mesh(bumpGemGeo, artMat(b.col)); b.shell.scale.setScalar(b.r);
+  b.base = new THREE.Mesh(bumpBaseGeo, artMat(b.col)); b.base.material.uniforms.uCol = b.shell.material.uniforms.uCol; b.base.scale.setScalar(b.r);
+  b.core = new THREE.Mesh(coreGeo, addMat(b.col)); b.core.position.y = b.r * 1.75; b.core.scale.setScalar(b.r * 0.3);
+  b.ring = new THREE.Mesh(torusGeo, addMat(b.col)); b.ring.rotation.x = Math.PI / 2; b.ring.position.y = 0.12; b.ring.scale.setScalar(b.r * 1.1);
+  g.add(b.base, b.shell, b.core, b.ring); scene.add(g); b.g = g;
 }
 const targets = [];
+const targetGeo = artGeo("target");
 for (let i = 0; i < 5; i++) {
   const t = { on: true, x: -2.4 + i * 1.2, y: 7.25 - Math.abs(i - 2) * 0.22, r: 0.25, lit: false, hit: 0 };
-  t.m = new THREE.Mesh(coreGeo, glassMat(0x8fdcff, 1.4, 0.25)); t.m.position.set(t.x, 0.45, -t.y); t.m.scale.set(0.6, 0.95, 0.6); scene.add(t.m); targets.push(t);
+  t.m = new THREE.Mesh(targetGeo, artMat(0x8fdcff)); t.m.position.set(t.x, 0.52, -t.y); t.m.scale.setScalar(1.15); scene.add(t.m); targets.push(t);
 }
 
 const FL = 2.1;
-function capsuleShape(len, r0, r1) {
-  const s = new THREE.Shape();
-  s.absarc(0, 0, r0, Math.PI / 2, Math.PI * 1.5, false); s.lineTo(len, -r1); s.absarc(len, 0, r1, -Math.PI / 2, Math.PI / 2, false); s.closePath(); return s;
-}
-const flipGeo = new THREE.ExtrudeGeometry(capsuleShape(FL, 0.3, 0.18), { depth: 0.45, bevelEnabled: false, curveSegments: 10 });
-flipGeo.rotateX(-Math.PI / 2);
-const flipEdge = new THREE.EdgesGeometry(flipGeo, 30);
+const flipGeo = artGeo("flipper");
 const flippers = [-1, 1].map(m => {
   const f = { m, len: FL, x: 2.6 * m, y: -6.6, a: -0.5, w: 0, wa: 0, on: false, auto: 0 };
-  f.mesh = new THREE.Mesh(flipGeo, glassMat(m < 0 ? 0x41e0ff : 0xff5fd2, 1.2, 0.55));
-  f.mesh.add(new THREE.LineSegments(flipEdge, new THREE.LineBasicMaterial({ color: 0xffffff })));
+  f.mesh = new THREE.Mesh(flipGeo, artMat(m < 0 ? 0x41e0ff : 0xff5fd2));
   f.mesh.position.set(f.x, 0.05, -f.y); scene.add(f.mesh); return f;
 });
 
@@ -430,7 +461,7 @@ const sheen = new THREE.Mesh(new THREE.PlaneGeometry(10, 18), new THREE.ShaderMa
 }));
 sheen.rotation.x = -Math.PI / 2; sheen.position.y = 1.5; scene.add(sheen);
 
-const deco = new THREE.InstancedMesh(coreGeo, glassMat(0x7a6cff, 1.5, 0.2), 40);
+const deco = new THREE.InstancedMesh(artGeo("cluster"), artMat(0x35268f), 40);
 const decoData = [];
 for (let i = 0; i < 40; i++) decoData.push({ x: (i % 2 ? 1 : -1) * rand(6.4, 15), y: rand(-6, 0.4), z: rand(-12, 11), s: rand(0.3, 1.3), v: rand(0.2, 0.9) });
 deco.frustumCulled = false; scene.add(deco);
@@ -451,8 +482,9 @@ const quad = new THREE.PlaneGeometry(1, 1);
 const trailMesh = instanced(quad, MAXB * TRAIL, glowMat);
 const partMesh = instanced(quad, MAXP, glowMat);
 const ballMesh = instanced(new THREE.SphereGeometry(BR, 24, 16), MAXB, new THREE.ShaderMaterial({
-  vertexShader: "attribute vec3 aCol;varying vec3 c,n,e;void main(){c=aCol;vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);n=normalize(mat3(instanceMatrix)*normal);e=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
-  fragmentShader: "varying vec3 c,n,e;void main(){vec3 N=normalize(n),E=normalize(e),R=reflect(-E,N);float f=pow(1.-max(dot(N,E),0.),2.);float s=pow(max(dot(R,normalize(vec3(-.5,.8,.2))),0.),40.)+pow(max(dot(R,normalize(vec3(.7,.5,-.5))),0.),20.)*.5;float env=smoothstep(.2,1.,sin(R.x*7.+R.z*5.));vec3 col=c*(.45+.35*N.y)+env*.18+f*(c*.8+.5)+s*1.6;gl_FragColor=vec4(col,1.);}"
+  uniforms: { mGem: { value: texGem }, mMetal: { value: texMetal } },
+  vertexShader: "attribute vec3 aCol;varying vec3 c,n;void main(){c=aCol;n=normalize(mat3(viewMatrix)*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}",
+  fragmentShader: "uniform sampler2D mGem,mMetal;varying vec3 c,n;void main(){vec3 N=normalize(n);vec2 q=N.xy*.48+.5;vec3 m=texture2D(mGem,q).rgb,k=texture2D(mMetal,q).rgb;float f=pow(1.-max(N.z,0.),2.);vec3 col=c*(.25+m*.95)+smoothstep(.86,1.,m.g)*.7+smoothstep(.7,1.,k.g)*.45+f*(c*.7+.35);gl_FragColor=vec4(col,1.);}"
 }));
 const haloMesh = instanced(quad, MAXB, glowMat);
 
@@ -803,6 +835,7 @@ function simulate(dt) {
 
 function effects(dt) {
   uTime.value += dt;
+  bg.material.uniforms.uAsp.value = W / H;
   uFever.value += ((G.fever > 0 ? 1 : 0) - uFever.value) * Math.min(1, dt * 5);
   for (let i = 0; i < 8; i++) hitU[i].z += dt;
   for (let i = 0; i < bumpers.length; i++) {
@@ -812,7 +845,7 @@ function effects(dt) {
     b.shell.rotation.y += dt * (0.5 + k * 8); b.core.rotation.y -= dt * 2; b.core.rotation.x += dt;
     b.shell.material.uniforms.uGlow.value = k * 0.8;
     b.core.material.opacity = 0.35 + k * 0.4; b.ring.material.opacity = 0.4 + k * 0.45;
-    b.ring.scale.setScalar(b.r * (1 + k * 0.45));
+    b.ring.scale.setScalar(b.r * (1.1 + k * 0.45));
   }
   for (let i = 0; i < 5; i++) {
     const t = targets[i]; t.hit = Math.max(0, t.hit - dt * 4);
@@ -829,7 +862,7 @@ function effects(dt) {
   for (const f of flippers) f.mesh.rotation.y = f.m < 0 ? f.a : Math.PI - f.a;
   for (let i = 0; i < 40; i++) {
     const d = decoData[i];
-    dummy.position.set(d.x, d.y + Math.sin(uTime.value * d.v + i) * 0.6, d.z); dummy.rotation.set(uTime.value * d.v * 0.4, uTime.value * d.v, 0); dummy.scale.set(d.s, d.s * 1.8, d.s); dummy.updateMatrix(); deco.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(d.x, d.y + Math.sin(uTime.value * d.v + i) * 0.6, d.z); dummy.rotation.set(uTime.value * d.v * 0.4, uTime.value * d.v, 0); dummy.scale.setScalar(d.s * 1.25); dummy.updateMatrix(); deco.setMatrixAt(i, dummy.matrix);
   }
   deco.instanceMatrix.needsUpdate = true;
 
@@ -1486,13 +1519,8 @@ function clearedCount() { let n = 0; for (let i = 0; i < 60; i++) if (SV.stars[i
 
 const RUN = { mode: "endless", id: 0, def: null, time: 0, elapsed: 0, hits: 0, bricks: 0, stars: 0, shards: 0, lost: 0, rush: 0, itemT: 8, wide: 0, shield: 0, slow: 0, dbl: 0, mods: [], done: false, endT: 0, win: false, got: [] };
 
-const brickGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.55, 6);
-const brickMesh = new THREE.InstancedMesh(brickGeo.toNonIndexed(), glassMat(0xffffff, 1.3, 0.35), 64);
-const brickCore = instanced(new THREE.OctahedronGeometry(0.26, 0), 64, new THREE.ShaderMaterial({
-  vertexShader: "attribute vec3 aCol;varying vec3 c;varying vec3 n;void main(){c=aCol;n=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}",
-  fragmentShader: "varying vec3 c,n;void main(){gl_FragColor=vec4(c*(.6+.7*abs(n.y+n.x*.5)),1.);}"
-}));
-brickMesh.frustumCulled = false; brickMesh.count = 0; scene.add(brickMesh);
+const brickMesh = instanced(artGeo("brick"), 64, artMat(0xffffff, true));
+brickMesh.material.transparent = false;
 const bricks = []; for (let i = 0; i < 64; i++) bricks.push({ on: false, x: 0, y: 0, r: 0.34, hp: 1, hit: 0 });
 const BRICK_COL = [0x41e0ff, 0x7dffb0, 0xffd45f, 0xff7b6b, 0xff5fd2, 0xa77bff].map(h => new THREE.Color(h));
 let brickCount = 0;
@@ -1521,13 +1549,12 @@ const items = []; for (let i = 0; i < 5; i++) items.push({ on: false, x: 0, y: 0
 const stars = []; for (let i = 0; i < 5; i++) stars.push({ on: false, x: 0, y: 0, s: sprite(starTex, 1.2) });
 
 const boss = { on: false, x: 0, y: 4, r: 1.25, hp: 0, max: 1, kind: 0, t: 0, atk: 4, shield: 0, frozen: 0, hit: 0, g: new THREE.Group() };
-boss.body = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), glassMat(0x41e0ff, 1.7, 0.35)); boss.body.position.y = 1;
-boss.eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), addMat(0xffffff)); boss.eye.position.y = 1;
+boss.body = new THREE.Mesh(artGeo("boss"), artMat(0x41e0ff)); boss.body.position.y = 1.1; boss.body.scale.setScalar(1.15);
 boss.halo = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.07, 8, 48), addMat(0xffffff)); boss.halo.position.y = 1;
 boss.crown = new THREE.InstancedMesh(new THREE.ConeGeometry(0.2, 0.75, 4), glassMat(0xffffff, 1.5, 0.5), 8);
 for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; dummy.position.set(Math.cos(a) * 1.2, 1.5, Math.sin(a) * 1.2); dummy.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); boss.crown.setMatrixAt(i, dummy.matrix); }
 dummy.rotation.set(0, 0, 0);
-boss.g.add(boss.body, boss.eye, boss.halo, boss.crown); boss.g.visible = false; scene.add(boss.g);
+boss.g.add(boss.body, boss.halo, boss.crown); boss.g.visible = false; scene.add(boss.g);
 
 function setTheme(w) {
   const t = WORLDS[w]; G.world = w;
@@ -1542,7 +1569,7 @@ function setBumpers(list, hueBase, move) {
     b.hue = d[3] !== undefined ? d[3] : (hueBase + i * 0.17) % 1;
     b.col.setHSL(b.hue, 1, 0.62);
     b.shell.material.uniforms.uCol.value.copy(b.col); b.core.material.color.copy(b.col); b.ring.material.color.copy(b.col);
-    b.shell.scale.setScalar(b.r * 0.92); b.core.scale.setScalar(b.r * 0.9); b.ring.scale.setScalar(b.r); b.g.position.set(b.x, 0, -b.y);
+    b.shell.scale.setScalar(b.r); b.base.scale.setScalar(b.r); b.core.position.y = b.r * 1.75; b.core.scale.setScalar(b.r * 0.3); b.ring.scale.setScalar(b.r * 1.1); b.g.position.set(b.x, 0, -b.y);
   }
 }
 const HOME = [[0,5.3,0.72,0.52],[-2.2,3.1,0.72,0.86],[2.2,3.1,0.72,0.13],[0,1.2,0.66,0.72],[-3.55,0.3,0.45,0.36],[3.55,0.3,0.45,0.02]];
@@ -1804,20 +1831,19 @@ function contentEffects(dt) {
     const o = bricks[i]; if (!o.on) continue;
     o.hit = Math.max(0, o.hit - dt * 6);
     const s = 1 + Math.sin(o.hit * 9) * o.hit * 0.3;
-    dummy.position.set(o.x, 0.32, -o.y); dummy.rotation.set(0, i, 0); dummy.scale.set(s, 1 / s, s); dummy.updateMatrix(); brickMesh.setMatrixAt(n, dummy.matrix);
-    dummy.position.y = 0.62; dummy.rotation.y = uTime.value + i; dummy.updateMatrix(); brickCore.setMatrixAt(n, dummy.matrix);
+    dummy.position.set(o.x, 0.02, -o.y); dummy.rotation.set(0, i, 0); dummy.scale.set(s * 1.05, 1.1 / s, s * 1.05); dummy.updateMatrix(); brickMesh.setMatrixAt(n, dummy.matrix);
     const c = BRICK_COL[Math.min(5, Math.max(0, Math.ceil(o.hp) - 1))];
-    brickCore.col.setXYZ(n, c.r, c.g, c.b); n++;
+    brickMesh.col.setXYZ(n, c.r, c.g, c.b); n++;
   }
   dummy.rotation.set(0, 0, 0);
-  brickMesh.count = n; brickMesh.instanceMatrix.needsUpdate = true; commit(brickCore, n);
+  commit(brickMesh, n);
   for (const s of spinners) if (s.on) s.m.rotation.y = s.a;
   for (let i = 0; i < 2; i++) { const p = portals[i]; if (p.on) { const k = 1 + Math.sin(uTime.value * 5 + i) * 0.12; p.a.scale.setScalar(k); p.b.scale.setScalar(2 - k); } }
   if (boss.on) {
     boss.hit = Math.max(0, boss.hit - dt * 4);
     const k = 1 + Math.sin(boss.hit * 14) * boss.hit * 0.2;
     boss.g.position.set(boss.x, Math.sin(uTime.value * 2) * 0.15, -boss.y); boss.g.scale.set(k, 2 - k, k);
-    boss.body.rotation.y += dt * 0.7; boss.body.rotation.x += dt * 0.3; boss.eye.rotation.y -= dt * 3; boss.crown.rotation.y += dt;
+    boss.body.rotation.y = Math.sin(uTime.value * 0.9) * 0.35; boss.body.rotation.x = -0.6 + Math.sin(uTime.value * 1.7) * 0.08; boss.crown.rotation.y += dt;
     boss.halo.rotation.x = Math.PI / 2 + Math.sin(uTime.value) * 0.4; boss.halo.scale.setScalar(boss.shield > 0 ? 1.25 : 1);
     boss.body.material.uniforms.uGlow.value = boss.shield > 0 ? 0.7 : boss.hit * 0.6;
     boss.halo.material.opacity = boss.shield > 0 ? 1 : 0.4;

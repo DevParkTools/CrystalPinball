@@ -28,3 +28,7 @@ https://devparktools.github.io/CrystalPinball/
 ## 30개 도전
 
 타이틀의 `⚡ 30개 도전`으로 바로 시작합니다. 공 30개를 모으는 시간을 재고, 결과의 `📨 도전장 보내기`로 기록이 담긴 링크를 보낼 수 있습니다.
+
+## 그래픽
+
+테이블·배경·타이틀·범퍼·플리퍼·벽돌·보스는 블렌더로 제작해 `art.js`에 담았습니다. 다시 만들 때는 `python tools/blender_art.py` (bpy 필요) 뒤에 `python tools/pack.py`를 실행합니다.
