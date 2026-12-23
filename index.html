@@ -37,6 +37,7 @@ body:not(.touch) .pad,body:not(.touch) #joy{display:none}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 #big{position:fixed;left:0;right:0;top:26%;text-align:center;font-size:clamp(34px,11vmin,90px);font-weight:900;pointer-events:none;opacity:0;text-shadow:0 0 22px #5ff,0 0 6px #000}
 #big.go{animation:big 1.1s ease-out}
+#big.sm{font-size:clamp(20px,5.5vmin,40px);top:20%}
 @keyframes big{0%{opacity:0;transform:scale(2)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 .ov{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);z-index:5}
 .ov>.box{margin:auto;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -64,6 +65,41 @@ body:not(.touch) .pad,body:not(.touch) #joy{display:none}
 body.land #over .box{width:min(100%,720px);flex-direction:row;flex-wrap:wrap;justify-content:center}
 body.land #card{width:min(40vw,70vh)}
 body.rec{background:#000}
+#goal{text-align:center;font-weight:800;font-size:clamp(13px,3.6vmin,19px);margin-top:5px;text-shadow:0 0 8px #000,0 0 3px #000}
+#boss{height:10px;border-radius:9px;background:#ffffff22;width:min(70%,360px);margin:5px auto 0;overflow:hidden}
+#bbar{height:100%;background:linear-gradient(90deg,#ff3d5f,#ffb13d)}
+body.land #goal{text-align:left;max-width:170px}
+body.land #boss{width:150px;margin:5px 0 0}
+#best{max-width:56vw}
+#lobby .box{width:min(100%,560px);margin:0 auto}
+#wallet{font-weight:800;font-size:15px;white-space:pre}
+#tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;position:sticky;top:0;z-index:2}
+#tabs button,.stage{border:1px solid #ffffff33;background:#140d2eee;color:#fff;border-radius:12px;font-family:inherit;cursor:pointer;padding:6px 2px;font-size:19px}
+#tabs small{display:block;font-size:11px}
+#tabs .sel,.stage.sel,.card.sel{border-color:#6ff0ff;box-shadow:0 0 12px #6ff0ff77}
+#lobbyBody{width:100%;display:flex;flex-direction:column;gap:8px}
+.whead{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.whead b{font-size:22px;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+body.land .grid{grid-template-columns:repeat(5,1fr)}
+.stage{font-size:15px;padding:10px 4px}
+.stage small{display:block;font-size:12px;opacity:.85}
+.stage i{font-style:normal;color:#ffd45f;font-size:17px}
+.stage.lock{opacity:.4}
+.card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff10}
+.ic{font-size:26px}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:15px}
+.tx small{display:block;font-size:12px;opacity:.8}
+.card .ib{font-size:14px;min-width:66px}
+.card u{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px}
+.bar{width:100%;height:6px;background:#ffffff22;border-radius:6px;overflow:hidden}
+.bar s{display:block;height:100%;background:linear-gradient(90deg,#41e0ff,#ff5fd2)}
+.grid.col,body.land .grid.col{grid-template-columns:repeat(4,1fr)}
+.gem{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center}
+.gem i{width:34px;height:44px;clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);background:linear-gradient(140deg,#fff,hsl(var(--h),100%,65%) 45%,hsl(var(--h),90%,35%))}
+.gem.lock i{filter:grayscale(1) brightness(.35)}
+#result{text-align:center;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -76,6 +112,8 @@ body.rec{background:#000}
 <div id="info"><span id="balls">🔮1</span><span id="lives">💎💎💎</span><button class="ib" id="gear" aria-label="설정">⚙</button></div>
 </div>
 <div id="gauge"><div id="gbar"></div></div>
+<div id="goal"></div>
+<div id="boss" class="hidden"><div id="bbar"></div></div>
 </div>
 <div id="pads" class="hidden">
 <div class="pad" id="bl">◤</div>
@@ -102,6 +140,11 @@ body.rec{background:#000}
 <div id="slotList" style="width:100%;display:flex;flex-direction:column;gap:10px"></div>
 <button class="ib" id="slotBack">↩</button>
 </div></div>
+<div class="ov dim hidden" id="lobby"><div class="box">
+<div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px"><button class="ib" id="lobbyBack" aria-label="타이틀">↩</button><div id="wallet"></div></div>
+<div id="tabs"><button data-t="story">🗺️<small>모험</small></button><button data-t="mode">🎮<small>모드</small></button><button data-t="up">⬆️<small>강화</small></button><button data-t="shop">🛍️<small>상점</small></button><button data-t="ach">🏆<small>업적</small></button><button data-t="col">💎<small>도감</small></button></div>
+<div id="lobbyBody"></div>
+</div></div>
 <div class="ov dim hidden" id="set"><div class="box">
 <div style="font-size:26px;font-weight:900">⚙ 설정</div>
 <button class="tg" data-k="sound"><span>🔊 소리</span><i></i></button>
@@ -118,6 +161,8 @@ body.rec{background:#000}
 <div class="ov dim hidden" id="over"><div class="box">
 <img id="card" alt="점수 카드">
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+<div id="result"></div>
+<button class="main hidden" id="next">▶ 다음</button>
 <button class="main" id="retry">↻ 다시</button>
 <div style="font-weight:800;text-align:center">👀 친구를 태그하고<br>이 점수 깰 수 있는지 물어보기</div>
 <div class="row">
@@ -160,9 +205,9 @@ const dummy = new THREE.Object3D();
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), M = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
 
 const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-  uniforms: { uTime, uFever }, depthWrite: false, depthTest: false,
+  uniforms: { uTime, uFever, uC1: { value: new THREE.Vector3(0.05, 0.02, 0.14) }, uC2: { value: new THREE.Vector3(0, 0.06, 0.09) } }, depthWrite: false, depthTest: false,
   vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-  fragmentShader: "uniform float uTime,uFever;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}void main(){vec2 p=v*2.-1.;float a=sin(p.x*2.3+uTime*.25+sin(p.y*3.1+uTime*.2))*.5+.5;float b=sin(p.y*2.7-uTime*.18+sin(p.x*4.))*.5+.5;vec3 c=vec3(.02,.012,.06)+vec3(.05,.02,.14)*a+vec3(0.,.06,.09)*b;c+=uFever*vec3(.12,.0,.09)*(.6+.4*sin(uTime*6.+p.y*5.));vec2 q=gl_FragCoord.xy/34.;vec2 g=floor(q);float s=step(.93,h(g))*smoothstep(.09,0.,length(fract(q)-vec2(.25)-.5*vec2(h(g+3.),h(g+5.))));c+=s*(.45+.35*sin(uTime*3.+h(g+7.)*30.));gl_FragColor=vec4(c,1.);}"
+  fragmentShader: "uniform float uTime,uFever;uniform vec3 uC1,uC2;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}void main(){vec2 p=v*2.-1.;float a=sin(p.x*2.3+uTime*.25+sin(p.y*3.1+uTime*.2))*.5+.5;float b=sin(p.y*2.7-uTime*.18+sin(p.x*4.))*.5+.5;vec3 c=vec3(.02,.012,.06)+uC1*a+uC2*b;c+=uFever*vec3(.12,.0,.09)*(.6+.4*sin(uTime*6.+p.y*5.));vec2 q=gl_FragCoord.xy/34.;vec2 g=floor(q);float s=step(.93,h(g))*smoothstep(.09,0.,length(fract(q)-vec2(.25)-.5*vec2(h(g+3.),h(g+5.))));c+=s*(.45+.35*sin(uTime*3.+h(g+7.)*30.));gl_FragColor=vec4(c,1.);}"
 }));
 bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
@@ -171,16 +216,16 @@ const outline = new THREE.Shape();
 outline.moveTo(-5, -9); outline.lineTo(-5, 5.5); outline.absellipse(0, 5.5, 5, 3.5, Math.PI, 0, true); outline.lineTo(5, -9); outline.closePath();
 const floorGeo = new THREE.ShapeGeometry(outline, 32); floorGeo.rotateX(-Math.PI / 2);
 const floor = new THREE.Mesh(floorGeo, new THREE.ShaderMaterial({
-  uniforms: { uTime, uFever, uHit: { value: hitU } },
+  uniforms: { uTime, uFever, uHit: { value: hitU }, uBase: { value: new THREE.Vector3(0.018, 0.026, 0.075) }, uHue: { value: 0.55 } },
   vertexShader: "varying vec3 w;varying vec3 e;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;e=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
-  fragmentShader: `uniform float uTime,uFever;uniform vec4 uHit[8];varying vec3 w,e;
+  fragmentShader: `uniform float uTime,uFever,uHue;uniform vec3 uBase;uniform vec4 uHit[8];varying vec3 w,e;
 vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
 vec3 hue(float t){return .5+.5*cos(6.283*(t+vec3(0.,.33,.67)));}
 void main(){vec2 p=w.xz*.75;vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;vec2 id=vec2(0.);
 for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 o=h2(i+g);vec2 r=g+o-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d;}
 float edge=1.-smoothstep(0.,.07,d2-d1);float k=h2(id).x;
-vec3 c=vec3(.018,.026,.075)+vec3(.02,.035,.08)*k;
-c+=edge*hue(.55+.15*sin(uTime*.3+w.z*.2)+uFever*uTime*.5)*(.10+.12*uFever);
+vec3 c=uBase*(1.+k);
+c+=edge*hue(uHue+.15*sin(uTime*.3+w.z*.2)+uFever*uTime*.5)*(.10+.12*uFever);
 c+=pow(max(0.,sin(k*40.+uTime*1.4+dot(normalize(e).xz,vec2(9.,13.)))),24.)*.16;
 for(int j=0;j<8;j++){float a=uHit[j].z;if(a<1.2){float r=length(w.xz-uHit[j].xy);vec3 hc=hue(uHit[j].w);float ring=exp(-pow((r-a*7.)*2.2,2.));float glow=exp(-r*.9)*exp(-a*5.);c+=hc*(ring*(.55+edge*1.2)*(1.2-a)*.55+glow*.9);}}
 float fr=pow(1.-clamp(normalize(e).y,0.,1.),3.);c+=vec3(.15,.25,.5)*fr*.5;
@@ -208,7 +253,7 @@ for (let i = 0; i < 22; i++) {
 }
 seg(5, 5.5, 5, -9.6, 0);
 for (const m of [-1, 1]) {
-  seg(5 * m, -4.2, 2.75 * m, -6.45, 0, 0.3);
+  seg(5 * m, -4.2, 2.55 * m, -6.36, 0, 0.3);
   seg(3.7 * m, -3, 2.7 * m, -5, 1);
   seg(3.7 * m, -3, 3.7 * m, -4.4, 0);
   seg(3.7 * m, -4.4, 2.7 * m, -5, 0);
@@ -226,7 +271,7 @@ segs.forEach((s, i) => {
 scene.add(wallGlass, wallNeon);
 dummy.rotation.set(0, 0, 0);
 
-const bumpers = [[0, 5.3, 0.72, 0.52], [-2.2, 3.1, 0.72, 0.86], [2.2, 3.1, 0.72, 0.13], [0, 1.2, 0.66, 0.72], [-3.55, 0.3, 0.45, 0.36], [3.55, 0.3, 0.45, 0.02]].map(a => ({ x: a[0], y: a[1], r: a[2], hue: a[3], hit: 0, fx: -9, col: new THREE.Color().setHSL(a[3], 1, 0.62) }));
+const bumpers = [[0, 5.3, 0.72, 0.52], [-2.2, 3.1, 0.72, 0.86], [2.2, 3.1, 0.72, 0.13], [0, 1.2, 0.66, 0.72], [-3.55, 0.3, 0.45, 0.36], [3.55, 0.3, 0.45, 0.02]].map(a => ({ x: a[0], y: a[1], r: a[2], hue: a[3], on: true, move: 0, bx: a[0], hit: 0, fx: -9, col: new THREE.Color().setHSL(a[3], 1, 0.62) }));
 const crysGeo = new THREE.IcosahedronGeometry(1, 0), coreGeo = new THREE.OctahedronGeometry(0.5, 0), torusGeo = new THREE.TorusGeometry(1.08, 0.06, 8, 40);
 for (const b of bumpers) {
   const g = new THREE.Group(); g.position.set(b.x, 0, -b.y);
@@ -237,7 +282,7 @@ for (const b of bumpers) {
 }
 const targets = [];
 for (let i = 0; i < 5; i++) {
-  const t = { x: -2.4 + i * 1.2, y: 7.25 - Math.abs(i - 2) * 0.22, r: 0.25, lit: false, hit: 0 };
+  const t = { on: true, x: -2.4 + i * 1.2, y: 7.25 - Math.abs(i - 2) * 0.22, r: 0.25, lit: false, hit: 0 };
   t.m = new THREE.Mesh(coreGeo, glassMat(0x8fdcff, 1.4, 0.25)); t.m.position.set(t.x, 0.45, -t.y); t.m.scale.set(0.6, 0.95, 0.6); scene.add(t.m); targets.push(t);
 }
 
@@ -250,7 +295,7 @@ const flipGeo = new THREE.ExtrudeGeometry(capsuleShape(FL, 0.3, 0.18), { depth: 
 flipGeo.rotateX(-Math.PI / 2);
 const flipEdge = new THREE.EdgesGeometry(flipGeo, 30);
 const flippers = [-1, 1].map(m => {
-  const f = { m, x: 2.6 * m, y: -6.6, a: -0.5, w: 0, wa: 0, on: false, auto: 0 };
+  const f = { m, len: FL, x: 2.6 * m, y: -6.6, a: -0.5, w: 0, wa: 0, on: false, auto: 0 };
   f.mesh = new THREE.Mesh(flipGeo, glassMat(m < 0 ? 0x41e0ff : 0xff5fd2, 1.2, 0.55));
   f.mesh.add(new THREE.LineSegments(flipEdge, new THREE.LineBasicMaterial({ color: 0xffffff })));
   f.mesh.position.set(f.x, 0.05, -f.y); scene.add(f.mesh); return f;
@@ -393,28 +438,28 @@ function music() {
   const ctx = AC.ctx; if (!ctx || ctx.state !== "running") return;
   if (!opt.sound || AC.next < ctx.currentTime - 0.2) AC.next = ctx.currentTime + 0.05;
   if (!opt.sound) return;
-  const len = 60 / (G.fever > 0 ? 140 : 112) / 4;
+  const world = WORLDS[G.world], key = world.key, len = 60 / (world.bpm + (G.fever > 0 ? 28 : 0) + (boss.on ? 14 : 0)) / 4;
   while (AC.next < ctx.currentTime + 0.12) {
     const s = AC.step, t = AC.next, bar = (s >> 4) % 4;
     if (s % 4 === 0) tone(130, 0.14, 0.32, "sine", 40, t);
     if (s % 4 === 2) noise(0.05, 0.06, "highpass", 7000, 9000, t);
     if (s % 8 === 4) noise(0.11, 0.09, "bandpass", 1800, 1200, t);
-    if (s % 4 === 2) tone(BASS[bar] * 2, 0.2, 0.12, "sawtooth", 0, t);
-    if (G.state === "play" || G.fever > 0 ? s % 2 === 0 : s % 4 === 0) tone(PENTA[(ARP[(s >> 1) % 8] + bar) % 10] / (G.fever > 0 ? 1 : 2), 0.16, 0.045, "triangle", 0, t);
+    if (s % 4 === 2) tone(BASS[bar] * 2 * key, 0.2, 0.12, "sawtooth", 0, t);
+    if (G.state === "play" || G.fever > 0 ? s % 2 === 0 : s % 4 === 0) tone(PENTA[(ARP[((s >> 1) + G.world * (s >> 4)) % 8] + bar) % 10] * key / (G.fever > 0 ? 1 : 2), 0.16, 0.045, "triangle", 0, t);
     AC.step = (s + 1) % 64; AC.next += len;
   }
 }
 function arpeggio(n, base) { if (!AC.ctx) return; const t = AC.ctx.currentTime; for (let i = 0; i < n; i++) tone(PENTA[(base + i) % 10], 0.22, 0.12, "square", 0, t + i * 0.055); }
 
 const balls = [];
-for (let i = 0; i < MAXB; i++) balls.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, col: 0, sq: 0, nx: 0, ny: 1, still: 0, cd: 0, tr: new Float32Array(TRAIL * 2), ti: 0 });
-const G = { state: "title", paused: false, score: 0, lives: 3, count: 0, gauge: 0, need: 7, stage: 0, fever: 0, save: 0, slot: -1, auto: false, reel: false, rec: 0, t: 0, showT: 0, showPhase: 0, relaunch: 0, freeze: 0, slow: 0, shake: 0, flash: 0, zoom: 0, lastStop: 0, nudgeCd: 0, combo: 0, comboT: 0, maxBalls: 1, spawnQ: 0, spawnT: 0, capT: 0, hintT: 0, overT: 0, lastBurst: -9 };
+for (let i = 0; i < MAXB; i++) balls.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, col: 0, sq: 0, nx: 0, ny: 1, still: 0, cd: 0, type: 0, pc: 0, sl: 0, tr: new Float32Array(TRAIL * 2), ti: 0 });
+const G = { state: "title", paused: false, score: 0, lives: 3, count: 0, gauge: 0, need: 7, stage: 0, fever: 0, save: 0, world: 0, grav: 1, slot: -1, auto: false, reel: false, rec: 0, t: 0, showT: 0, showPhase: 0, relaunch: 0, freeze: 0, slow: 0, shake: 0, flash: 0, zoom: 0, lastStop: 0, nudgeCd: 0, combo: 0, comboT: 0, maxBalls: 1, spawnQ: 0, spawnT: 0, capT: 0, hintT: 0, overT: 0, lastBurst: -9 };
 
 function spawn(x, y, vx, vy) {
   if (G.count >= MAXB) return null;
   for (let i = 0; i < MAXB; i++) {
     const b = balls[i]; if (b.on) continue;
-    b.on = true; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.col = i % PAL.length; b.sq = 0; b.still = 0; b.cd = 0; b.ti = 0;
+    b.on = true; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.col = i % PAL.length; b.type = 0; b.pc = 0; b.sl = 0; b.sq = 0; b.still = 0; b.cd = 0; b.ti = 0;
     for (let k = 0; k < TRAIL; k++) { b.tr[k * 2] = x; b.tr[k * 2 + 1] = y; }
     G.count++; if (G.count > G.maxBalls) G.maxBalls = G.count;
     return b;
@@ -427,27 +472,28 @@ function spawnTop() {
 }
 function clearBalls() { for (const b of balls) b.on = false; G.count = 0; G.spawnQ = 0; }
 function serve() {
-  spawn(rand(-0.5, 0.5), 7.9, rand(-3, 3), -3);
-  G.save = 8;
+  const first = spawn(rand(-0.5, 0.5), 7.9, rand(-3, 3), -3);
+  if (first && !G.auto) first.type = SV.type;
+  G.save = 8 + upLv("save") * 2;
   arpeggio(3, 2);
 }
 const bigEl = $("big");
-function banner(text) {
+function banner(text, small) {
   if (capturing || G.rec || G.state !== "play" && !G.auto) return;
-  bigEl.textContent = text; bigEl.classList.remove("go"); void bigEl.offsetWidth; bigEl.classList.add("go");
+  bigEl.textContent = text; bigEl.classList.toggle("sm", !!small); bigEl.classList.remove("go"); void bigEl.offsetWidth; bigEl.classList.add("go");
 }
-function addScore(n) { G.score += n * (G.fever > 0 ? 3 : 1); }
+function addScore(n) { G.score += n * (G.fever > 0 ? 3 : 1) * (RUN.dbl > 0 ? 2 : 1); }
 function shake(v) { if (opt.shake) G.shake = Math.min(0.5, Math.max(G.shake, v)); }
 function flash(v) { if (opt.flash) G.flash = Math.max(G.flash, v); }
 function startFever() {
-  if (G.fever <= 0) { banner("🔥 FEVER ×3"); arpeggio(8, 0); flash(0.35); }
+  if (G.fever <= 0) { banner("🔥 FEVER ×3"); arpeggio(8, 0); flash(0.35); stat("fevers", 1); }
   G.fever = 10;
 }
 function crystalBurst() {
   if (G.t - G.lastBurst < 3) return;
-  addScore(5000); popup(0, 3, 2); banner("💥 30 BALLS");
+  addScore(5000); popup(0, 3, 2); banner("💥 30 BALLS"); stat("bursts", 1);
   G.slow = 1.4; G.zoom = 0.07; shake(0.5); flash(0.6); G.lastBurst = G.t;
-  for (let i = 0; i < bumpers.length; i++) { const b = bumpers[i]; b.hit = 1; shockwave(b.x, b.y, b.col, 5); burst(b.x, 0.8, -b.y, b.col, 90, 9, 0.5); floorHit(b.x, b.y, b.hue); }
+  for (let i = 0; i < bumpers.length; i++) { const b = bumpers[i]; if (!b.on) continue; b.hit = 1; shockwave(b.x, b.y, b.col, 5); burst(b.x, 0.8, -b.y, b.col, 90, 9, 0.5); floorHit(b.x, b.y, b.hue); }
   shockwave(0, 0, WHITE, 11);
   noise(1.3, 0.55, "lowpass", 4000, 60); tone(90, 1.1, 0.4, "sine", 30); arpeggio(10, 0);
   for (const b of balls) if (b.on) { b.vy = rand(6, 16); b.vx += rand(-6, 6); }
@@ -460,15 +506,15 @@ function addCharge() {
     G.gauge = 0; G.stage++;
     const add = [2, 4, 8, 16, 30][Math.min(G.stage - 1, 4)];
     G.spawnQ = Math.min(add, MAXB - G.count);
-    G.need = 7 + Math.min(G.stage, 4) * 3;
+    G.need = 7 + Math.min(G.stage, 4) * 3 - (upLv("gauge") >> 1);
     banner("🔮 ×" + (G.count + G.spawnQ)); arpeggio(6, G.stage); shake(0.2); G.zoom = 0.04;
     if (G.count + G.spawnQ >= 12) startFever();
   }
 }
 function hitStop(sec) { if (G.t - G.lastStop > 0.5 && G.count < 8) { G.freeze = sec; G.lastStop = G.t; } }
 function bumperHit(o, b, i) {
-  o.hit = 1; b.sq = 1;
-  addScore(100); addCharge();
+  o.hit = 1; b.sq = 1; b.sl = 0;
+  addScore(100); addCharge(); onBumper(o, b);
   G.combo = G.comboT > 0 ? G.combo + 1 : 0; G.comboT = 1.2;
   if (G.count < 6 || Math.random() < 0.15) popup(o.x, o.y + 0.5, G.count > 14 ? 1 : 0);
   burst(b.x, 0.5, -b.y, o.col, G.count > 12 ? 3 : 14, 5, 0.28);
@@ -498,14 +544,14 @@ function collideSeg(b, s) {
   const vn = b.vx * nx + b.vy * ny;
   if (vn >= 0) return;
   let out = -vn * s.e;
-  if (s.type === 1 && vn < -1.5) { out = Math.max(10, out); s.glow = 1; addScore(50); burst(b.x, 0.4, -b.y, PAL[1], 8, 4, 0.25); tone(330, 0.12, 0.14, "square", 660); shake(0.05); }
+  if (s.type === 1 && vn < -1.5 && b.sl < 3) { b.sl++; out = Math.max(rand(8, 11), out); s.glow = 1; addScore(50); burst(b.x, 0.4, -b.y, PAL[1], 8, 4, 0.25); tone(330, 0.12, 0.14, "square", 660); shake(0.05); }
   else if (vn < -5) { b.sq = Math.min(1, -vn / 16); b.nx = nx; b.ny = ny; if (G.t - AC.last > 0.06) { AC.last = G.t; tone(1900, 0.04, 0.03, "sine"); } }
   b.vx += (out - vn) * nx; b.vy += (out - vn) * ny;
 }
 function collideFlipper(b, f) {
   const a = f.m < 0 ? f.a : Math.PI - f.a, w = f.m < 0 ? f.w : -f.w;
-  const cx = Math.cos(a) * FL, cy = Math.sin(a) * FL;
-  let t = ((b.x - f.x) * cx + (b.y - f.y) * cy) / (FL * FL);
+  const cx = Math.cos(a) * f.len, cy = Math.sin(a) * f.len;
+  let t = ((b.x - f.x) * cx + (b.y - f.y) * cy) / (f.len * f.len);
   t = t < 0 ? 0 : t > 1 ? 1 : t;
   const qx = f.x + cx * t, qy = f.y + cy * t, dx = b.x - qx, dy = b.y - qy, d2 = dx * dx + dy * dy, min = BR + 0.3 - 0.12 * t;
   if (d2 >= min * min || d2 === 0) return;
@@ -515,6 +561,7 @@ function collideFlipper(b, f) {
   const rx = b.vx - sx, ry = b.vy - sy, vn = rx * nx + ry * ny;
   if (vn >= 0) return;
   const e = vn < -4 ? 0.3 : 0;
+  b.sl = 0;
   b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
 }
 function physics(h) {
@@ -525,13 +572,15 @@ function physics(h) {
   }
   for (let i = 0; i < MAXB; i++) {
     const b = balls[i]; if (!b.on) continue;
-    b.vy -= GRAV * h; b.vx *= 0.9996; b.vy *= 0.9996;
+    b.vy -= GRAV * G.grav * h; b.vx *= 0.9996; b.vy *= 0.9996;
     const sp = b.vx * b.vx + b.vy * b.vy;
     if (sp > VMAX * VMAX) { const k = VMAX / Math.sqrt(sp); b.vx *= k; b.vy *= k; }
     b.x += b.vx * h; b.y += b.vy * h;
-    for (let k = 0; k < bumpers.length; k++) if (collideCircle(b, bumpers[k], 10.5)) { if (b.cd <= 0) { bumperHit(bumpers[k], b, k); b.cd = 0.08; } }
+    contentPhysics(b, i, h);
+    for (let k = 0; k < bumpers.length; k++) if (bumpers[k].on && collideCircle(b, bumpers[k], 10.5)) { if (b.cd <= 0) { bumperHit(bumpers[k], b, k); b.cd = 0.08; } }
     if (b.y > 6) for (let k = 0; k < 5; k++) {
       const t = targets[k];
+      if (!t.on) continue;
       if (collideCircle(b, t, 4)) {
         t.hit = 1;
         if (!t.lit) {
@@ -569,14 +618,15 @@ function drainCheck(dt) {
   for (let i = 0; i < MAXB; i++) {
     const b = balls[i]; if (!b.on) continue;
     b.cd -= dt;
+    if (RUN.shield > 0 && b.y < -8.2 && b.vy < 0 && Math.abs(b.x) < 3) { b.vy = rand(14, 19); b.vx += rand(-3, 3); shockwave(b.x, b.y, TYPE_COL[3], 1.5); tone(500, 0.1, 0.12, "sine", 900); }
     if (G.auto && b.y < -7.5 && b.vy < 0) { b.vy = rand(17, 22); b.vx = rand(-5, 5); b.y = -7.4; shockwave(b.x, b.y, PAL[b.col], 2.5); burst(b.x, 0.3, -b.y, PAL[b.col], 16, 4, 0.3); }
     if (b.y < -9.4) {
       b.on = false; G.count--;
-      burst(b.x, 0.2, 9, PAL[b.col], 30, 4, 0.35); tone(220, 0.35, 0.16, "sawtooth", 55);
+      burst(b.x, 0.2, 9, ballColor(b), 30, 4, 0.35); tone(220, 0.35, 0.16, "sawtooth", 55);
       if (G.save > 0) G.spawnQ++;
       continue;
     }
-    if (b.vx * b.vx + b.vy * b.vy < 0.35 && b.y > -5.2) { b.still += dt; if (b.still > 1.2) { b.vx = rand(-5, 5); b.vy = rand(4, 8); b.still = 0; } } else b.still = 0;
+    if (b.vx * b.vx + b.vy * b.vy < 0.35 && (b.y > -5.2 || !flippers[0].on && !flippers[1].on)) { b.still += dt; if (b.still > (b.y > -5.2 ? 1.2 : 2.5)) { b.vx = rand(-5, 5); b.vy = rand(4, 8); b.still = 0; } } else b.still = 0;
   }
 }
 function autoFlip(dt) {
@@ -600,10 +650,10 @@ function showcase(dt) {
   }
   if (reached(3.2)) trimTo(10);
   if (reached(4)) { startFever(); fillTo(20); }
-  if (reached(6.5)) for (const b of bumpers) { b.hit = 1; shockwave(b.x, b.y, b.col, 4); floorHit(b.x, b.y, b.hue); }
+  if (reached(6.5)) for (const b of bumpers) if (b.on) { b.hit = 1; shockwave(b.x, b.y, b.col, 4); floorHit(b.x, b.y, b.hue); }
   if (reached(9)) fillTo(30);
   if (reached(10.8)) { G.lastBurst = -9; crystalBurst(); }
-  if (G.showT > 15) { G.showT = 0; G.showPhase = 0; }
+  if (G.showT > 15) { G.showT = 0; G.showPhase = 0; homeLayout((G.world + 1) % 6); }
 }
 function trimTo(n) {
   for (let i = MAXB - 1; i >= 0 && G.count > n; i--) if (balls[i].on) { balls[i].on = false; G.count--; burst(balls[i].x, 0.4, -balls[i].y, PAL[balls[i].col], 12, 6, 0.35); }
@@ -612,14 +662,16 @@ function simulate(dt) {
   G.t += dt;
   if (G.auto) { autoFlip(dt); if (G.state === "play") showcase(dt); else if (G.count < 4) spawnTop(); }
   if (G.spawnQ > 0) { G.spawnT -= dt; if (G.spawnT <= 0) { G.spawnT = 0.06; G.spawnQ--; spawnTop(); if (G.count >= MAXB) { G.spawnQ = 0; if (!G.auto) { crystalBurst(); G.stage = 2; G.need = 14; G.gauge = 0; } } } }
+  contentStep(dt);
+  if (G.state !== "play" && G.state !== "title" && G.state !== "lobby" && G.state !== "slots") return;
   for (let i = 0; i < SUB; i++) physics(dt / SUB);
   drainCheck(dt);
   if (G.save > 0) G.save -= dt;
   if (G.fever > 0) G.fever -= dt;
   if (G.comboT > 0) G.comboT -= dt;
   if (G.nudgeCd > 0) G.nudgeCd -= dt;
-  if (G.state === "play" && !G.auto && G.count === 0 && G.spawnQ === 0) {
-    if (G.relaunch <= 0) { G.lives--; G.stage = 0; G.gauge = 0; G.need = 7; G.fever = 0; if (G.lives > 0) { G.relaunch = 0.6; banner("💔"); } else gameOver(); }
+  if (G.state === "play" && !G.auto && !RUN.done && G.count === 0 && G.spawnQ === 0) {
+    if (G.relaunch <= 0) { if (G.lives < 99) G.lives--; RUN.lost++; G.stage = 0; G.gauge = 0; G.need = Math.max(4, 7 - (upLv("gauge") >> 1)); G.fever = 0; if (G.lives > 0) { G.relaunch = 0.6; banner("💔"); } else finishRun(false); }
     else { G.relaunch -= dt; if (G.relaunch <= 0) { G.relaunch = 0; serve(); } }
   }
   for (const b of balls) if (b.on) { b.ti = (b.ti + 1) % TRAIL; b.tr[b.ti * 2] = b.x; b.tr[b.ti * 2 + 1] = b.y; b.sq *= 0.86; }
@@ -630,7 +682,7 @@ function effects(dt) {
   uFever.value += ((G.fever > 0 ? 1 : 0) - uFever.value) * Math.min(1, dt * 5);
   for (let i = 0; i < 8; i++) hitU[i].z += dt;
   for (let i = 0; i < bumpers.length; i++) {
-    const b = bumpers[i]; b.hit = Math.max(0, b.hit - dt * 3.5);
+    const b = bumpers[i]; if (!b.on) continue; b.hit = Math.max(0, b.hit - dt * 3.5);
     const k = b.hit, wob = Math.sin(k * 14) * k * 0.28;
     b.g.scale.set(1 + wob, 1 - wob * 1.2 + k * 0.1, 1 + wob);
     b.shell.rotation.y += dt * (0.5 + k * 8); b.core.rotation.y -= dt * 2; b.core.rotation.x += dt;
@@ -661,7 +713,7 @@ function effects(dt) {
   const trailLen = quality >= 2 ? 9 : TRAIL;
   for (let i = 0; i < MAXB; i++) {
     const b = balls[i]; if (!b.on) continue;
-    const col = PAL[b.col];
+    const col = ballColor(b);
     const sp = Math.hypot(b.vx, b.vy);
     let dx = b.vx, dy = b.vy, st = 1 + Math.min(0.35, sp * 0.016);
     if (b.sq > 0.08) { dx = b.nx; dy = b.ny; st = 1 - b.sq * 0.42; }
@@ -678,6 +730,7 @@ function effects(dt) {
     }
   }
   commit(ballMesh, n); commit(haloMesh, n); commit(trailMesh, nt);
+  contentEffects(dt);
   let np = 0;
   for (let i = 0; i < MAXP; i++) {
     const p = parts[i]; if (p.life <= 0) continue;
@@ -774,7 +827,8 @@ function hudUpdate() {
   const sc = G.score;
   if (sc !== hScore) { hScore = sc; scoreEl.textContent = sc.toLocaleString(); }
   if (G.count !== hBalls) { hBalls = G.count; ballsEl.textContent = "🔮" + G.count; }
-  if (G.lives !== hLives) { hLives = G.lives; livesEl.textContent = G.auto ? "🤖" : "💎".repeat(Math.max(0, G.lives)); }
+  if (G.lives !== hLives) { hLives = G.lives; livesEl.textContent = G.auto ? "🤖" : G.lives >= 99 ? "💎∞" : "💎".repeat(Math.max(0, G.lives)); }
+  contentHud();
   const g = G.fever > 0 ? Math.round(G.fever * 10) : Math.round(G.gauge / G.need * 100);
   if (g !== hGauge) { hGauge = g; gbar.style.transform = "scaleX(" + Math.min(1, g / 100) + ")"; }
 }
@@ -784,6 +838,7 @@ function ui() {
   const play = G.state === "play";
   show("title", G.state === "title" && !clean);
   show("slots", G.state === "slots");
+  show("lobby", G.state === "lobby");
   show("over", G.state === "over");
   show("set", G.paused);
   show("hud", play && !clean);
@@ -792,40 +847,36 @@ function ui() {
   if (!play) { show("hint", false); }
   if (clean) { show("hint", false); bigEl.classList.remove("go"); }
   if (G.rec && !G.reel) show("cap", false);
-  hScore = hBalls = hLives = hGauge = -1;
+  hScore = hBalls = hLives = hGauge = hBoss = hGoal = -1;
 }
 function caption() { if (G.rec && !G.reel) return; const c = $("cap"); c.classList.add("hidden"); void c.offsetWidth; c.classList.remove("hidden"); G.capT = 1.3; }
 function resetRun() {
   clearBalls();
   Object.assign(G, { paused: false, score: 0, lives: 3, gauge: 0, need: 7, stage: 0, fever: 0, save: 0, showT: 0, showPhase: 0, relaunch: 0, freeze: 0, slow: 0, shake: 0, flash: 0, zoom: 0, combo: 0, comboT: 0, maxBalls: 1, lastBurst: -9 });
   for (const t of targets) t.lit = false;
+  RUN.done = false; RUN.def = null; RUN.mods = []; RUN.wide = RUN.shield = RUN.dbl = RUN.slow = RUN.time = RUN.next = 0; G.grav = 1;
+  for (const f of flippers) { f.len = FL; f.mesh.scale.x = 1; }
   for (const p of parts) p.life = 0;
   releaseAll();
 }
-function startGame(slot) {
-  resetRun(); G.slot = slot; G.state = "play"; G.auto = false; G.reel = false;
-  const d = slotData(slot); d.plays++; store.set("cp_s" + slot, d);
-  bestEl.textContent = "👑 " + d.best.toLocaleString();
-  serve(); G.hintT = 4; show("hint", true); ui(); layout(); caption();
-}
 function startAuto(reel) {
-  audioInit(); resetRun(); G.state = "play"; G.auto = true; G.reel = reel; G.slot = -1;
+  audioInit(); resetRun(); G.state = "play"; G.auto = true; G.reel = reel; G.slot = -1; applyCosmetics(); homeLayout(0);
   if (reel) G.rec = 2;
   bestEl.textContent = "🤖"; ui(); layout();
   if (reel) { showcase(0.001); while (G.spawnQ > 0) { G.spawnQ--; spawnTop(); } }
   caption();
 }
 function toTitle() {
-  resetRun(); G.state = "title"; G.auto = true; G.reel = false; G.rec = 0; show("cap", false); ui(); layout();
+  resetRun(); G.state = "title"; G.auto = true; G.reel = false; G.rec = 0; applyCosmetics(); homeLayout(0); show("cap", false); ui(); layout();
 }
-function slotData(i) { const d = store.get("cp_s" + i, null); return Object.assign({ best: 0, plays: 0, balls: 0 }, d); }
+function slotData(i) { return loadSave(i); }
 function renderSlots() {
   const list = $("slotList"); list.textContent = "";
   for (let i = 0; i < 3; i++) {
     const d = slotData(i), row = document.createElement("div"), b = document.createElement("button"), del = document.createElement("button");
     row.className = "slot"; b.className = "s"; del.className = "ib"; del.textContent = "🗑"; del.setAttribute("aria-label", "삭제");
-    b.innerHTML = "<b>💎 슬롯 " + (i + 1) + "</b>" + (d.plays ? "👑 " + d.best.toLocaleString() + " · 🔮 " + d.balls + " · ▶ " + d.plays : "✨ 새로 시작");
-    b.onclick = () => { audioInit(); startGame(i); };
+    b.innerHTML = "<b>💎 슬롯 " + (i + 1) + "</b>" + (d.plays ? "👑 " + d.best.toLocaleString() + " · ⭐ " + d.stars.reduce((a, v) => a + (v || 0), 0) + " · 💰 " + d.shards.toLocaleString() : "✨ 새로 시작");
+    b.onclick = () => { audioInit(); openLobby(i); };
     let armed = false;
     del.onclick = () => { if (!armed) { armed = true; del.textContent = "❓"; return; } store.del("cp_s" + i); renderSlots(); };
     del.style.visibility = d.plays ? "visible" : "hidden";
@@ -833,7 +884,7 @@ function renderSlots() {
   }
 }
 let cardURL = "";
-function makeCard(shot, score, maxB) {
+function makeCard(shot, score, maxB, line) {
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
   const g = c.getContext("2d");
   g.fillStyle = "#05030f"; g.fillRect(0, 0, 1080, 1350);
@@ -844,6 +895,7 @@ function makeCard(shot, score, maxB) {
   const font = 'Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   g.textAlign = "center"; g.fillStyle = "#fff"; g.shadowColor = "#7a5cff"; g.shadowBlur = 30;
   g.font = "900 82px " + font; g.fillText("크리스털 핀볼", 540, 150);
+  g.font = "700 46px " + font; g.fillText(line, 540, 230, 1000);
   g.font = "900 170px " + font; g.fillText(score.toLocaleString(), 540, 1010, 1000);
   g.font = "700 58px " + font; g.fillText("🔮 최대 " + maxB + "개", 540, 1110);
   g.font = "700 48px " + font; g.fillStyle = "#9ff0ff"; g.fillText("이 점수 깰 친구 @태그 👇", 540, 1240);
@@ -851,15 +903,18 @@ function makeCard(shot, score, maxB) {
 }
 function gameOver() {
   G.state = "over"; G.overT = performance.now();
-  if (G.slot >= 0) { const d = slotData(G.slot); d.best = Math.max(d.best, G.score); d.balls = Math.max(d.balls, G.maxBalls); store.set("cp_s" + G.slot, d); }
   releaseAll(); show("cap", false);
   const score = G.score, mb = G.maxBalls;
+  clearBalls();
   for (let i = 0; i < 16; i++) spawn(rand(-4, 4), rand(-2, 7), 0, 0);
-  for (const b of bumpers) { b.hit = 1; burst(b.x, 0.8, -b.y, b.col, 8, 6, 0.35); floorHit(b.x, b.y, b.hue); }
+  for (const b of bumpers) if (b.on) { b.hit = 1; burst(b.x, 0.8, -b.y, b.col, 8, 6, 0.35); floorHit(b.x, b.y, b.hue); }
   effects(0.05); draw();
-  cardURL = makeCard(canvas, score, mb); $("card").src = cardURL;
+  cardURL = makeCard(canvas, score, mb, RUN.line); $("card").src = cardURL;
+  $("result").innerHTML = "<b>" + RUN.line + "</b><br>💰 +" + RUN.earned + (RUN.got.length ? "<br>" + RUN.got.slice(0, 4).join("<br>") + (RUN.got.length > 4 ? "<br>+" + (RUN.got.length - 4) : "") : "");
+  $("next").classList.toggle("hidden", !(RUN.mode === "story" && RUN.win && RUN.id < 59));
   clearBalls(); ui(); arpeggio(5, 4);
 }
+function retry() { audioInit(); newRun(RUN.lastMode, RUN.id); }
 async function shareCard() {
   const name = "crystal-pinball.png";
   try {
@@ -870,6 +925,7 @@ async function shareCard() {
 }
 function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); }
 
+const SHOT_STAGE = [-1, 12, 29, -1, 37, 45, 59, 22];
 const SHOTS = [
   { n: 6, run: 0.5, fever: 0, pos: [0, 17, 17], look: [0, 0, -2], burst: [0] },
   { n: 30, run: 0.9, fever: 1, pos: [0, 27, 16], look: [0, 0, -0.5], burst: [0, 1, 2, 3] },
@@ -890,6 +946,7 @@ function capture8() {
   for (let s = 0; s < SHOTS.length; s++) {
     const sh = SHOTS[s];
     resetRun(); G.auto = true;
+    if (SHOT_STAGE[s] < 0) homeLayout(s ? 1 : 0); else applyStage(stageDef(SHOT_STAGE[s]));
     for (const p of pops) p.s.visible = false;
     for (const r of rings) r.m.visible = false;
     for (let i = 0; i < 8; i++) hitU[i].z = 9;
@@ -898,9 +955,10 @@ function capture8() {
     const frames = Math.round(sh.run * 60);
     for (let f = 0; f < frames; f++) {
       G.fever = sh.fever ? 5 : 0;
-      if (f === frames - 9) for (const k of sh.burst) { const b = bumpers[k]; b.hit = 1; shockwave(b.x, b.y, b.col, 4); floorHit(b.x, b.y, b.hue); burst(b.x, 0.8, -b.y, b.col, 70, 7, 0.45); }
+      if (f === frames - 9) for (const k of sh.burst) { const b = bumpers[k]; if (!b.on) continue; b.hit = 1; shockwave(b.x, b.y, b.col, 4); floorHit(b.x, b.y, b.hue); burst(b.x, 0.8, -b.y, b.col, 70, 7, 0.45); }
       autoFlip(STEP * 2); for (let k = 0; k < 2; k++) { for (let j = 0; j < SUB; j++) physics(STEP / SUB); drainCheck(STEP); }
       for (const b of balls) if (b.on) { b.ti = (b.ti + 1) % TRAIL; b.tr[b.ti * 2] = b.x; b.tr[b.ti * 2 + 1] = b.y; b.sq *= 0.86; }
+      contentStep(STEP * 2);
       effects(1 / 60);
       mComp.uniforms.flash.value = 0; mComp.uniforms.ab.value = 0;
       if (f > frames - 14) draw();
@@ -944,9 +1002,10 @@ $("start").onclick = () => { audioInit(); G.state = "slots"; renderSlots(); ui()
 $("slotBack").onclick = () => { G.state = "title"; ui(); };
 $("gear").onclick = () => { releaseAll(); G.paused = true; ui(); };
 $("resume").onclick = () => { G.paused = false; ui(); };
-$("home").onclick = () => toTitle();
-$("retry").onclick = () => { audioInit(); startGame(Math.max(0, G.slot)); };
-$("toTitle").onclick = () => toTitle();
+$("home").onclick = () => { if (G.auto || G.slot < 0) toTitle(); else openLobby(); };
+$("retry").onclick = retry;
+$("next").onclick = () => { audioInit(); newRun("story", RUN.id + 1); };
+$("toTitle").onclick = () => openLobby();
 $("share").onclick = shareCard;
 $("shotsClose").onclick = () => show("shots", false);
 
@@ -1007,12 +1066,13 @@ window.addEventListener("keydown", e => {
     if (G.rec || G.reel) { if (G.reel) toTitle(); else setRec(0); }
     else if (!$("shots").classList.contains("hidden")) show("shots", false);
     else if (G.state === "slots") { G.state = "title"; ui(); }
+    else if (G.state === "lobby") toTitle();
     else if (G.state === "play" || G.paused) { releaseAll(); G.paused = !G.paused; ui(); }
     return;
   }
   if (e.repeat) return;
   if (e.code === "KeyC" && (G.state === "play" || G.state === "title")) { nextRec(); return; }
-  if (G.state === "over" && (e.code === "Enter" || e.code === "Space") && performance.now() - G.overT > 400) { e.preventDefault(); startGame(Math.max(0, G.slot)); return; }
+  if (G.state === "over" && (e.code === "Enter" || e.code === "Space") && performance.now() - G.overT > 400) { e.preventDefault(); retry(); return; }
   if (!canPlay()) return;
   e.preventDefault();
   if (KL.includes(e.code)) keys.add("L");
@@ -1043,7 +1103,7 @@ function gamepad() {
     const l = down(p, 4) || down(p, 6) || down(p, 14), r = down(p, 5) || down(p, 7) || down(p, 0), s = down(p, 9);
     if (l !== padL) { padL = l; if (l && canPlay()) keys.add("L"); else keys.delete("L"); refresh(); }
     if (r !== padR) { padR = r; if (r && canPlay()) keys.add("R"); else keys.delete("R"); refresh(); }
-    if (s && !padStart) { if (G.state === "over") startGame(Math.max(0, G.slot)); else if (G.state === "play") { G.paused = !G.paused; ui(); } }
+    if (s && !padStart) { if (G.state === "over") retry(); else if (G.state === "play") { G.paused = !G.paused; ui(); } }
     padStart = s;
     if (p.axes[1] < -0.7) nudge(p.axes[0], 1);
     break;
@@ -1057,6 +1117,7 @@ function update(real) {
   let scale = 1;
   if (G.freeze > 0) { G.freeze -= real; scale = 0; }
   else if (G.slow > 0) { G.slow -= real; scale = 0.32; }
+  else if (RUN.slow > 0) scale = 0.6;
   if (G.state !== "over") {
     acc += real * scale;
     let n = 0;
@@ -1097,9 +1158,649 @@ function loop(now) {
   }
 }
 
+const WORLDS = [
+  { n: "수정 동굴", i: "💎", c1: [0.05, 0.02, 0.14], c2: [0, 0.06, 0.09], base: [0.018, 0.026, 0.075], hue: 0.55, key: 1, bpm: 112, g: "범퍼" },
+  { n: "오로라 빙원", i: "❄️", c1: [0.01, 0.09, 0.12], c2: [0.06, 0.04, 0.14], base: [0.02, 0.05, 0.085], hue: 0.45, key: 1.122, bpm: 118, g: "움직이는 범퍼" },
+  { n: "용암 광산", i: "🌋", c1: [0.16, 0.03, 0.01], c2: [0.09, 0.02, 0.05], base: [0.07, 0.022, 0.02], hue: 0.04, key: 0.891, bpm: 126, g: "회전 칼날" },
+  { n: "심해 궁전", i: "🌊", c1: [0, 0.04, 0.14], c2: [0, 0.1, 0.09], base: [0.008, 0.038, 0.07], hue: 0.5, key: 0.944, bpm: 104, g: "차원 문" },
+  { n: "성운 정원", i: "🌌", c1: [0.12, 0.02, 0.14], c2: [0.02, 0.02, 0.12], base: [0.045, 0.016, 0.07], hue: 0.83, key: 1.059, bpm: 122, g: "블랙홀" },
+  { n: "시간의 탑", i: "⏳", c1: [0.11, 0.08, 0.01], c2: [0.05, 0.02, 0.09], base: [0.05, 0.038, 0.02], hue: 0.13, key: 1.189, bpm: 132, g: "바람과 모든 기믹" }
+];
+const NAMES = [
+  ["첫 반짝임", "작은 굴", "보랏빛 샘", "메아리 통로", "수정 계단", "빛나는 광맥", "거울 방", "깊은 결정", "왕관 홀", "결정 골렘"],
+  ["서리 입구", "얼음 다리", "눈꽃 광장", "오로라 길", "빙벽 틈", "유리 호수", "눈보라 언덕", "푸른 동토", "극광 제단", "서리 여왕"],
+  ["뜨거운 갱도", "불씨 창고", "녹은 레일", "화산 숨구멍", "붉은 단층", "용암 폭포", "대장간", "재의 벌판", "분화구", "화염 거신"],
+  ["산호 문", "해파리 정원", "난파선", "진주 회랑", "소용돌이", "심해 도서관", "해구", "물빛 왕좌", "고래 무덤", "심연의 눈"],
+  ["별씨앗", "성운 온실", "중력 화단", "혜성 길", "암흑 연못", "은하 미로", "초신성 터", "별의 요람", "사건의 끝", "블랙 로터스"],
+  ["태엽 현관", "모래시계", "톱니 회랑", "어긋난 종", "과거의 방", "미래의 방", "멈춘 정원", "역류 계단", "영원의 문", "시간 군주"]
+];
+const FORMS = [
+  [[0,5.3],[-2.2,3.1],[2.2,3.1],[0,1.2]],
+  [[-2.6,5],[2.6,5],[0,3],[-2.6,1],[2.6,1]],
+  [[0,5.6],[-1.5,4],[1.5,4],[-3,2.4],[3,2.4]],
+  [[-3.2,4.6],[-1.1,3.2],[1.1,3.2],[3.2,4.6],[0,0.8]],
+  [[0,5],[0,2.8],[0,0.6],[-3,3],[3,3]],
+  [[-2,5],[2,5],[-3.4,2],[3.4,2],[-1.2,1],[1.2,1]],
+  [[0,4],[-2,4],[2,4],[-1,2],[1,2]],
+  [[-3,5.4],[-1,4.2],[1,3],[3,1.8],[-3,1]],
+  [[3,5.4],[1,4.2],[-1,3],[-3,1.8],[3,1]],
+  [[0,5.6],[-3.2,3.4],[3.2,3.4],[-1.7,0.8],[1.7,0.8],[0,3]],
+  [[-1.4,5.2],[1.4,5.2],[-1.4,2.2],[1.4,2.2]],
+  [[-3.4,4],[3.4,4],[0,4.8],[0,1.6],[-3.4,0.6],[3.4,0.6]]
+];
+function brickPattern(k, rows) {
+  const out = [];
+  const add = (x, y) => { if (Math.abs(x) <= 4.1 && y > -1.4 && y < 6.5) out.push([x, y]); };
+  for (let r = 0; r < rows; r++) for (let c = -5; c <= 5; c++) {
+    const x = c * 0.82, y = 6.2 - r * 0.82, ac = Math.abs(c);
+    if (k === 0) add(x, y);
+    else if (k === 1) { if ((r + c + 10) % 2 === 0) add(x, y); }
+    else if (k === 2) { if (ac >= r) add(x, y); }
+    else if (k === 3) { if (ac + Math.abs(r - 2) <= 3) add(x, y - 1); }
+    else if (k === 4) { if (c % 2 === 0) add(x, y - r * 0.1); }
+    else if (k === 5) { if (ac === 5 || ac === 2 || r === 0) add(x, y); }
+    else if (k === 6) { if (ac <= r + 1) add(x, y - 0.6); }
+    else if (k === 7) { if (r % 2 === 0 && ac !== 1) add(x, y); }
+    else if (k === 8) { if (ac >= 2) add(x, y - ac * 0.2); }
+    else { if (ac === r || ac === r + 3 || r === 3) add(x, y); }
+  }
+  return out;
+}
+const GOALS = ["score", "hits", "bricks", "multi", "stars", "bricks", "hits", "score", "bricks", "boss"];
+const STAR_POS = [[-3.8,5.8],[3.8,5.8],[0,6.1],[-3.9,-1.2],[3.9,-1.2],[0,-0.6],[-2.2,1.9],[2.2,1.9]];
+function stageDef(id) {
+  const w = id / 10 | 0, i = id % 10, goal = GOALS[i];
+  const d = { id, w, i, name: NAMES[w][i], goal, bumpers: [], bricks: [], spinners: [], portals: [], holes: [], stars: [], wind: 0, boss: -1, targets: false, need: 0, move: 0, par: 60 + w * 8 };
+  const form = FORMS[(w * 3 + i * 5) % FORMS.length];
+  for (let k = 0; k < form.length; k++) d.bumpers.push([form[k][0], form[k][1], k === 0 ? 0.72 : 0.58]);
+  if (goal === "score") { d.need = 6000 + w * 5000 + i * 1000; d.targets = true; }
+  if (goal === "hits") { d.need = 20 + w * 8 + i * 3; d.targets = true; }
+  if (goal === "multi") { d.need = Math.min(30, 4 + w * 3 + i); d.targets = true; }
+  if (goal === "stars") { d.need = 5; for (let k = 0; k < 5; k++) d.stars.push(STAR_POS[(k + w + i) % STAR_POS.length]); }
+  if (goal === "bricks") {
+    d.bumpers.length = 0; d.bumpers.push([-3.2, 0.3, 0.45], [3.2, 0.3, 0.45]);
+    const list = brickPattern((i + w * 3) % 10, Math.min(5, 3 + (w + i >> 2)));
+    const hp = 1 + (w >> 1);
+    for (let k = 0; k < list.length && k < 56; k++) d.bricks.push([list[k][0], list[k][1], k % 5 === 0 ? hp + 1 : hp]);
+    d.need = d.bricks.length; d.par += 30;
+  }
+  if (goal === "boss") { d.boss = w; d.need = 1; d.bumpers = [[-3.4, 1, 0.5], [3.4, 1, 0.5]]; d.par += 40; }
+  if (w === 1 || w === 5) d.move = 0.7 + i * 0.05;
+  if (w === 2 || (w === 5 && i % 2 === 0)) { d.spinners.push([-2.2, -1.2, 1.7, 2 + i * 0.12]); if (i > 3) d.spinners.push([2.2, -1.2, 1.7, -2 - i * 0.12]); }
+  if (w === 3 || (w === 5 && i % 3 === 0)) { d.portals.push([-4, 2.2, 4, 5.4]); if (i > 5) d.portals.push([4, -0.6, -4, 5.4]); }
+  if (w === 4 || (w === 5 && i % 2 === 1)) { d.holes.push([i % 2 ? 1.8 : -1.8, 2.2, 14 + i]); if (i > 6) d.holes.push([i % 2 ? -2.4 : 2.4, 4.6, 12]); }
+  if (w === 5) d.wind = 1.5 + i * 0.25;
+  return d;
+}
+const BOSSES = [
+  { n: "결정 골렘", hp: 40, hue: 0.55, atk: "wall" },
+  { n: "서리 여왕", hp: 55, hue: 0.48, atk: "shield" },
+  { n: "화염 거신", hp: 70, hue: 0.03, atk: "quake" },
+  { n: "심연의 눈", hp: 85, hue: 0.6, atk: "warp" },
+  { n: "블랙 로터스", hp: 100, hue: 0.82, atk: "pull" },
+  { n: "시간 군주", hp: 130, hue: 0.13, atk: "all" }
+];
+const TYPES = [
+  { n: "수정구", i: "🔮", d: "기본 공", cost: 0 },
+  { n: "불꽃구", i: "🔥", d: "벽돌 관통, 피해 3배", cost: 400 },
+  { n: "번개구", i: "⚡", d: "주변 벽돌 연쇄 타격", cost: 600 },
+  { n: "얼음구", i: "❄️", d: "보스·칼날을 얼림", cost: 700 },
+  { n: "분열구", i: "🧬", d: "범퍼에 닿으면 3개로", cost: 900 },
+  { n: "황금구", i: "🪙", d: "범퍼마다 파편 획득", cost: 1100 },
+  { n: "거대구", i: "🌕", d: "피해 2배, 범위 타격", cost: 1300 },
+  { n: "유령구", i: "👻", d: "벽돌을 통과하며 타격", cost: 1600 },
+  { n: "폭탄구", i: "💣", d: "첫 타격에 대폭발", cost: 2000 },
+  { n: "자석구", i: "🧲", d: "아이템과 별을 끌어당김", cost: 2400 }
+];
+const TYPE_COL = [null, 0xff7a2a, 0xfff36b, 0x9fe8ff, 0x7dff8a, 0xffc83d, 0xf4f4ff, 0x9a8cff, 0xff3d5f, 0xff4fd8].map(h => h === null ? null : new THREE.Color(h));
+const ITEMS = [
+  { i: "🔮", n: "멀티볼 +3" }, { i: "↔️", n: "긴 플리퍼" }, { i: "🛡️", n: "바닥 방패" }, { i: "🐢", n: "슬로모션" }, { i: "✖️", n: "점수 2배" },
+  { i: "💎", n: "목숨 +1" }, { i: "💰", n: "파편 +60" }, { i: "🧪", n: "공 변신" }, { i: "🔱", n: "레이저" }, { i: "⏱️", n: "시간 +10초" }
+];
+const UPS = [
+  { k: "pow", i: "💥", n: "범퍼 힘", d: "범퍼 점수 +20%" },
+  { k: "save", i: "🛟", n: "공 보호", d: "보호 시간 +2초" },
+  { k: "gauge", i: "🔋", n: "게이지 충전", d: "필요 타격 -1" },
+  { k: "flip", i: "🏏", n: "플리퍼 길이", d: "길이 +3%" },
+  { k: "start", i: "🎱", n: "시작 공", d: "시작할 때 공 +1" },
+  { k: "luck", i: "🍀", n: "행운", d: "아이템이 더 자주 등장" },
+  { k: "shard", i: "💰", n: "파편 수집", d: "획득량 +15%" },
+  { k: "dmg", i: "⚔️", n: "타격력", d: "벽돌·보스 피해 +20%" }
+];
+const UPMAX = 8, upCost = lv => Math.round(120 * Math.pow(lv + 1, 1.55) / 10) * 10;
+const PALS = [
+  ["네온", 0, [0x41e0ff,0xff5fd2,0xa77bff,0x7dffb0,0xffd45f,0xff7b6b,0x5f8dff,0xe9ff6b,0xff9cf0,0x6bfff2]],
+  ["벚꽃", 300, [0xff9ec4,0xffd1e3,0xff6fa8,0xfff0f5,0xffb7d5,0xe58cff,0xff8fb1,0xffc6ff,0xff5c8a,0xffe0ee]],
+  ["바다", 300, [0x2ee6ff,0x0aa5ff,0x6bffd8,0x3d6bff,0x9fefff,0x00d1b2,0x57b8ff,0xc4fff5,0x1f8fff,0x7de3ff]],
+  ["화염", 500, [0xff4a1f,0xff8c1a,0xffc21a,0xff2d55,0xffe566,0xff6a3d,0xd9001c,0xffa64d,0xfff0b3,0xff5500]],
+  ["숲", 500, [0x6bff5e,0xc8ff3d,0x2ee89a,0xa8ffb0,0xfff275,0x3dd65c,0x8affd1,0xd7ff8a,0x17c9a0,0xeaffd0]],
+  ["캔디", 800, [0xff6bd6,0x6bd6ff,0xfff36b,0x9d7bff,0x6bffb8,0xff9b6b,0xff5a7a,0x7bf0ff,0xd28bff,0xb8ff6b]],
+  ["황금", 1500, [0xffd24a,0xffe89a,0xffb300,0xfff6d5,0xe6a100,0xffcf66,0xfff1a8,0xd99a2b,0xffe066,0xffffff]],
+  ["흑백", 1500, [0xffffff,0xc9d4ff,0x8b93b8,0xeef2ff,0xaab4d6,0xffffff,0x9aa6cc,0xdfe6ff,0x7f88ad,0xf7f9ff]]
+];
+const SKINS = [["기본", 0, 0x41e0ff, 0xff5fd2], ["민트", 250, 0x6bffb8, 0x6bd6ff], ["석양", 400, 0xff8c42, 0xff3d7f], ["로열", 600, 0x8a6bff, 0x4a7bff], ["황금", 1200, 0xffd24a, 0xffb300], ["순백", 1800, 0xffffff, 0xdfe6ff]];
+const STATS = [
+  ["hits", "💥", "범퍼 타격", [50, 300, 1500, 6000, 20000]], ["bricks", "🧱", "벽돌 파괴", [20, 150, 600, 2000, 6000]],
+  ["bosses", "👹", "보스 처치", [1, 3, 6, 15, 40]], ["items", "🎁", "아이템 획득", [5, 30, 100, 300, 800]],
+  ["maxBalls", "🔮", "동시에 띄운 공", [5, 10, 18, 24, 30]], ["best", "👑", "최고 점수", [20000, 100000, 500000, 2000000, 8000000]],
+  ["cleared", "🗺️", "스테이지 클리어", [1, 10, 25, 40, 60]], ["stars", "⭐", "별 모으기", [10, 40, 80, 130, 180]],
+  ["fevers", "🔥", "피버 발동", [1, 10, 40, 120, 300]], ["bursts", "🌠", "30볼 폭발", [1, 5, 20, 60, 150]],
+  ["portals", "🌀", "차원 문 통과", [5, 40, 150, 500, 1500]], ["plays", "▶️", "플레이 횟수", [3, 15, 50, 150, 400]],
+  ["shards", "💰", "누적 파편", [500, 3000, 12000, 40000, 100000]]
+];
+const C1 = ["여명", "심해", "노을", "서리", "불씨", "새벽", "은하", "꿈결"], C2 = ["수정", "진주", "결정", "보석", "눈물", "심장"];
+const COLLECT = []; for (let a = 0; a < 8; a++) for (let b = 0; b < 6; b++) COLLECT.push({ n: C1[a] + " " + C2[b], h: (a * 45 + b * 9) % 360, r: b < 3 ? 1 : b < 5 ? 2 : 3 });
+const MODS = [["🪨 무거운 중력", "grav", 1.35], ["🎈 가벼운 중력", "grav", 0.7], ["🤏 짧은 플리퍼", "len", 0.85], ["💰 파편 2배", "shard", 2], ["🔮 시작 공 5개", "start", 5], ["🎁 아이템 비", "luck", 4]];
+
+function blankSave() { return { best: 0, plays: 0, balls: 0, shards: 0, stars: [], up: {}, types: [0], type: 0, pals: [0], pal: 0, skins: [0], skin: 0, ach: {}, col: [], stats: {}, endless: 0, time: 0, rush: 0, daily: {} }; }
+let SV = blankSave();
+function loadSave(i) { return Object.assign(blankSave(), store.get("cp_s" + i, null)); }
+function persist() { if (G.slot >= 0) store.set("cp_s" + G.slot, SV); }
+function upLv(k) { return G.auto ? 0 : SV.up[k] || 0; }
+function totalStars() { let n = 0; for (let i = 0; i < 60; i++) n += SV.stars[i] || 0; return n; }
+function clearedCount() { let n = 0; for (let i = 0; i < 60; i++) if (SV.stars[i]) n++; return n; }
+
+const RUN = { mode: "endless", id: 0, def: null, time: 0, elapsed: 0, hits: 0, bricks: 0, stars: 0, shards: 0, lost: 0, rush: 0, itemT: 8, wide: 0, shield: 0, slow: 0, dbl: 0, mods: [], done: false, endT: 0, win: false, got: [] };
+
+const brickGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.55, 6);
+const brickMesh = new THREE.InstancedMesh(brickGeo.toNonIndexed(), glassMat(0xffffff, 1.3, 0.35), 64);
+const brickCore = instanced(new THREE.OctahedronGeometry(0.26, 0), 64, new THREE.ShaderMaterial({
+  vertexShader: "attribute vec3 aCol;varying vec3 c;varying vec3 n;void main(){c=aCol;n=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}",
+  fragmentShader: "varying vec3 c,n;void main(){gl_FragColor=vec4(c*(.6+.7*abs(n.y+n.x*.5)),1.);}"
+}));
+brickMesh.frustumCulled = false; brickMesh.count = 0; scene.add(brickMesh);
+const bricks = []; for (let i = 0; i < 64; i++) bricks.push({ on: false, x: 0, y: 0, r: 0.34, hp: 1, hit: 0 });
+const BRICK_COL = [0x41e0ff, 0x7dffb0, 0xffd45f, 0xff7b6b, 0xff5fd2, 0xa77bff].map(h => new THREE.Color(h));
+let brickCount = 0;
+
+const spinners = [], barGeo = new THREE.BoxGeometry(1, 0.35, 0.18);
+for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(barGeo, glassMat(0xff7b3d, 1.5, 0.6)); m.visible = false; scene.add(m); spinners.push({ on: false, x: 0, y: 0, len: 1.7, w: 2, a: 0, m }); }
+const gateGeo = new THREE.TorusGeometry(0.55, 0.09, 8, 36);
+function ringObj(col) { const m = new THREE.Mesh(gateGeo, addMat(col)); m.rotation.x = Math.PI / 2; m.visible = false; scene.add(m); return m; }
+const portals = []; for (let i = 0; i < 2; i++) portals.push({ on: false, ax: 0, ay: 0, bx: 0, by: 0, a: ringObj(i ? 0x7dffb0 : 0x41e0ff), b: ringObj(i ? 0xffd45f : 0xff5fd2) });
+const holeMat = new THREE.ShaderMaterial({
+  uniforms: { uTime }, transparent: true, depthWrite: false,
+  vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: "uniform float uTime;varying vec2 v;void main(){float r=length(v);if(r>1.)discard;float a=atan(v.y,v.x);float s=pow(.5+.5*sin(a*3.+r*14.-uTime*6.),3.);vec3 c=mix(vec3(0.),vec3(.7,.3,1.)*s*1.4,smoothstep(.15,.55,r));gl_FragColor=vec4(c,(1.-smoothstep(.6,1.,r))*.95);}"
+});
+const holes = []; for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), holeMat); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); holes.push({ on: false, x: 0, y: 0, k: 14, m }); }
+
+function emojiTex(ch) {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 6, 64, 64, 62); gr.addColorStop(0, "#ffffffcc"); gr.addColorStop(0.55, "#8fe8ff55"); gr.addColorStop(1, "#8fe8ff00");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); g.font = "70px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(ch, 64, 70);
+  return new THREE.CanvasTexture(c);
+}
+const itemTex = ITEMS.map(t => emojiTex(t.i)), starTex = emojiTex("⭐");
+function sprite(tex, size) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(size, size, 1); s.visible = false; scene.add(s); return s; }
+const items = []; for (let i = 0; i < 5; i++) items.push({ on: false, x: 0, y: 0, type: 0, life: 0, s: sprite(itemTex[0], 1.25) });
+const stars = []; for (let i = 0; i < 5; i++) stars.push({ on: false, x: 0, y: 0, s: sprite(starTex, 1.2) });
+
+const boss = { on: false, x: 0, y: 4, r: 1.25, hp: 0, max: 1, kind: 0, t: 0, atk: 4, shield: 0, frozen: 0, hit: 0, g: new THREE.Group() };
+boss.body = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), glassMat(0x41e0ff, 1.7, 0.35)); boss.body.position.y = 1;
+boss.eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), addMat(0xffffff)); boss.eye.position.y = 1;
+boss.halo = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.07, 8, 48), addMat(0xffffff)); boss.halo.position.y = 1;
+boss.crown = new THREE.InstancedMesh(new THREE.ConeGeometry(0.2, 0.75, 4), glassMat(0xffffff, 1.5, 0.5), 8);
+for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; dummy.position.set(Math.cos(a) * 1.2, 1.5, Math.sin(a) * 1.2); dummy.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); boss.crown.setMatrixAt(i, dummy.matrix); }
+dummy.rotation.set(0, 0, 0);
+boss.g.add(boss.body, boss.eye, boss.halo, boss.crown); boss.g.visible = false; scene.add(boss.g);
+
+function setTheme(w) {
+  const t = WORLDS[w]; G.world = w;
+  bg.material.uniforms.uC1.value.fromArray(t.c1); bg.material.uniforms.uC2.value.fromArray(t.c2);
+  floor.material.uniforms.uBase.value.fromArray(t.base); floor.material.uniforms.uHue.value = t.hue;
+}
+function setBumpers(list, hueBase, move) {
+  for (let i = 0; i < bumpers.length; i++) {
+    const b = bumpers[i], d = list[i];
+    b.on = !!d; b.g.visible = !!d; if (!d) continue;
+    b.x = b.bx = d[0]; b.y = d[1]; b.r = d[2]; b.move = i % 2 === 0 ? move : -move; b.hit = 0;
+    b.hue = d[3] !== undefined ? d[3] : (hueBase + i * 0.17) % 1;
+    b.col.setHSL(b.hue, 1, 0.62);
+    b.shell.material.uniforms.uCol.value.copy(b.col); b.core.material.color.copy(b.col); b.ring.material.color.copy(b.col);
+    b.shell.scale.setScalar(b.r * 0.92); b.core.scale.setScalar(b.r * 0.9); b.ring.scale.setScalar(b.r); b.g.position.set(b.x, 0, -b.y);
+  }
+}
+const HOME = [[0,5.3,0.72,0.52],[-2.2,3.1,0.72,0.86],[2.2,3.1,0.72,0.13],[0,1.2,0.66,0.72],[-3.55,0.3,0.45,0.36],[3.55,0.3,0.45,0.02]];
+function addBrick(x, y, hp) {
+  for (let i = 0; i < 64; i++) { const b = bricks[i]; if (b.on) continue; b.on = true; b.x = x; b.y = y; b.hp = hp; b.hit = 0; brickCount++; return b; }
+  return null;
+}
+function clearStage() {
+  for (const b of bricks) b.on = false; brickCount = 0;
+  for (const s of spinners) { s.on = false; s.m.visible = false; }
+  for (const p of portals) { p.on = false; p.a.visible = p.b.visible = false; }
+  for (const h of holes) { h.on = false; h.m.visible = false; }
+  for (const t of items) { t.on = false; t.s.visible = false; }
+  for (const t of stars) { t.on = false; t.s.visible = false; }
+  boss.on = false; boss.g.visible = false;
+}
+function setTargets(on) { for (const t of targets) { t.on = on; t.m.visible = on; t.lit = false; } }
+function spawnBoss(kind) {
+  const d = BOSSES[kind];
+  Object.assign(boss, { on: true, kind, hp: d.hp, max: d.hp, x: 0, y: 4, t: 0, atk: 5, shield: 0, frozen: 0, hit: 0, ty: 4 });
+  tmpC.setHSL(d.hue, 1, 0.62);
+  boss.body.material.uniforms.uCol.value.copy(tmpC); boss.crown.material.uniforms.uCol.value.copy(tmpC); boss.halo.material.color.copy(tmpC);
+  boss.g.visible = true; boss.g.position.set(0, 0, -4);
+  banner("👹 " + d.n);
+}
+function applyStage(d) {
+  clearStage(); setTheme(d.w);
+  setBumpers(d.bumpers, WORLDS[d.w].hue, d.move);
+  setTargets(d.targets);
+  for (const b of d.bricks) addBrick(b[0], b[1], b[2]);
+  d.spinners.forEach((s, i) => { const o = spinners[i]; o.on = true; o.x = s[0]; o.y = s[1]; o.len = s[2]; o.w = s[3]; o.a = i; o.m.visible = true; o.m.position.set(o.x, 0.3, -o.y); o.m.scale.x = o.len; });
+  d.portals.forEach((s, i) => { const o = portals[i]; o.on = true; o.ax = s[0]; o.ay = s[1]; o.bx = s[2]; o.by = s[3]; o.a.position.set(o.ax, 0.25, -o.ay); o.b.position.set(o.bx, 0.25, -o.by); o.a.visible = o.b.visible = true; });
+  d.holes.forEach((s, i) => { const o = holes[i]; o.on = true; o.x = s[0]; o.y = s[1]; o.k = s[2]; o.m.visible = true; o.m.position.set(o.x, 0.04, -o.y); });
+  d.stars.forEach((s, i) => { const o = stars[i]; o.on = true; o.x = s[0]; o.y = s[1]; o.s.visible = true; o.s.position.set(o.x, 0.8, -o.y); });
+  if (d.boss >= 0) spawnBoss(d.boss);
+}
+function homeLayout(w) { clearStage(); setTheme(w); setBumpers(HOME, 0, 0); if (w) for (let i = 0; i < 6; i++) { const b = bumpers[i]; b.hue = (WORLDS[w].hue + i * 0.13) % 1; b.col.setHSL(b.hue, 1, 0.62); b.shell.material.uniforms.uCol.value.copy(b.col); b.core.material.color.copy(b.col); b.ring.material.color.copy(b.col); } setTargets(true); }
+function applyCosmetics() {
+  const pal = PALS[G.auto ? 0 : SV.pal][2];
+  for (let i = 0; i < PAL.length; i++) PAL[i].setHex(pal[i]);
+  const sk = SKINS[G.auto ? 0 : SV.skin];
+  flippers[0].mesh.material.uniforms.uCol.value.setHex(sk[2]); flippers[1].mesh.material.uniforms.uCol.value.setHex(sk[3]);
+}
+
+function ballColor(b) { return b.type ? TYPE_COL[b.type] : PAL[b.col]; }
+function note(text) { banner(text, true); }
+function earn(n) {
+  let k = 1 + upLv("shard") * 0.15;
+  for (const m of RUN.mods) if (m[1] === "shard") k *= m[2];
+  RUN.shards += n * k;
+}
+function stat(k, n) { if (!G.auto && G.slot >= 0) SV.stats[k] = (SV.stats[k] || 0) + n; }
+function drop(x, y, type) {
+  for (let i = 0; i < items.length; i++) {
+    const t = items[i]; if (t.on) continue;
+    t.on = true; t.x = x; t.y = y; t.type = type; t.life = 11; t.s.material.map = itemTex[type]; t.s.visible = true; t.s.position.set(x, 0.8, -y);
+    return;
+  }
+}
+function randomItem() {
+  let t = Math.random() * 10 | 0;
+  if (t === 5 && Math.random() < 0.6) t = 0;
+  if (t === 9 && !RUN.time) t = 6;
+  return t;
+}
+function useItem(t) {
+  stat("items", 1); arpeggio(4, t); note(ITEMS[t].i + " " + ITEMS[t].n);
+  if (t === 0) G.spawnQ += 3;
+  else if (t === 1) RUN.wide = 12;
+  else if (t === 2) RUN.shield = 12;
+  else if (t === 3) RUN.slow = 6;
+  else if (t === 4) RUN.dbl = 12;
+  else if (t === 5) G.lives = Math.min(5, G.lives + 1);
+  else if (t === 6) earn(60);
+  else if (t === 7) { const k = 1 + (Math.random() * 9 | 0); for (const b of balls) if (b.on) b.type = k; }
+  else if (t === 8) { for (let i = 0; i < 64; i++) if (bricks[i].on && Math.random() < 0.45) hurtBrick(bricks[i], 3); if (boss.on) hurtBoss(8); for (let i = 0; i < 40; i++) burst(rand(-4.5, 4.5), 0.6, rand(-6, 1), PAL[i % 10], 4, 4, 0.35); flash(0.4); shake(0.3); }
+  else RUN.time += 10;
+}
+function hurtBrick(o, dmg) {
+  if (!o.on) return;
+  o.hp -= dmg; o.hit = 1;
+  if (o.hp > 0.01) return;
+  o.on = false; brickCount--; RUN.bricks++; stat("bricks", 1); addScore(200); earn(2);
+  const col = BRICK_COL[Math.abs(o.x * 2 + o.y | 0) % 6];
+  burst(o.x, 0.5, -o.y, col, G.count > 10 ? 8 : 20, 5, 0.3); floorHit(o.x, o.y, WORLDS[G.world].hue);
+  if (G.t - AC.last > 0.04) { AC.last = G.t; tone(PENTA[RUN.bricks % 10] * 1.5, 0.16, 0.14, "triangle"); }
+  if (Math.random() < 0.05 + upLv("luck") * 0.008) drop(o.x, o.y, randomItem());
+}
+function hurtBoss(dmg) {
+  if (!boss.on) return;
+  if (boss.shield > 0) { tone(180, 0.1, 0.15, "square"); return; }
+  boss.hp -= dmg; boss.hit = 1; addScore(150); shake(0.1);
+  if (boss.hp > 0) return;
+  boss.on = false; boss.g.visible = false; stat("bosses", 1); earn(150 + boss.kind * 60); addScore(20000); popup(boss.x, boss.y, 2);
+  for (let i = 0; i < 6; i++) { tmpC2.setHSL((BOSSES[boss.kind].hue + i * 0.08) % 1, 1, 0.6); burst(boss.x + rand(-1, 1), 1, -boss.y + rand(-1, 1), tmpC2, 90, 9, 0.5); shockwave(boss.x, boss.y, tmpC2, 3 + i * 1.5); }
+  G.slow = 1.6; G.zoom = 0.07; flash(0.7); shake(0.5); noise(1.4, 0.55, "lowpass", 5000, 60); arpeggio(10, 0); note("💥 BOSS DOWN");
+  if (RUN.mode === "rush") { RUN.rush++; if (RUN.rush < 6) { RUN.next = 2.2; drop(0, 1, 5); } }
+}
+function damage(b) { return (b.type === 1 ? 3 : b.type === 6 ? 2 : 1) * (1 + upLv("dmg") * 0.2); }
+function blast(x, y, rad, dmg) {
+  for (let i = 0; i < 64; i++) { const o = bricks[i]; if (o.on && (o.x - x) * (o.x - x) + (o.y - y) * (o.y - y) < rad * rad) hurtBrick(o, dmg); }
+  shockwave(x, y, TYPE_COL[8], rad * 2);
+}
+function struck(b, o) {
+  const d = damage(b);
+  if (b.type === 2) {
+    let left = 2;
+    for (let i = 0; i < 64 && left; i++) {
+      const u = bricks[i]; if (!u.on || u === o || (u.x - b.x) * (u.x - b.x) + (u.y - b.y) * (u.y - b.y) > 6) continue;
+      for (let k = 1; k < 6; k++) burst(b.x + (u.x - b.x) * k / 6, 0.6, -(b.y + (u.y - b.y) * k / 6), TYPE_COL[2], 2, 0.8, 0.22);
+      hurtBrick(u, d); left--;
+    }
+  } else if (b.type === 3) { for (const s of spinners) s.frozen = 2.5; boss.frozen = 2.5; }
+  else if (b.type === 6) blast(b.x, b.y, 1.1, d);
+  else if (b.type === 8) { blast(b.x, b.y, 2.2, 3 * d); if (boss.on) hurtBoss(5); noise(0.6, 0.4, "lowpass", 2500, 80); shake(0.3); b.type = 0; }
+  return d;
+}
+function onBumper(o, b) {
+  RUN.hits++; stat("hits", 1); earn(0.25);
+  if (upLv("pow")) addScore(20 * upLv("pow"));
+  if (b.type === 4) { b.type = 0; spawn(b.x, b.y, -b.vx + rand(-3, 3), Math.abs(b.vy)); spawn(b.x, b.y, rand(-7, 7), rand(3, 9)); }
+  else if (b.type === 5) earn(2);
+  else if (b.type === 8 || b.type === 2) struck(b, null);
+}
+
+function contentPhysics(b, i, h) {
+  if (b.y > -4) {
+    for (let k = 0; k < 64 && brickCount; k++) {
+      const o = bricks[k]; if (!o.on) continue;
+      const dx = b.x - o.x, dy = b.y - o.y;
+      if (dx > 0.65 || dx < -0.65 || dy > 0.65 || dy < -0.65 || dx * dx + dy * dy > 0.39) continue;
+      if (b.type === 1 || b.type === 7) { if (o.hit <= 0.2) hurtBrick(o, struck(b, o)); }
+      else if (collideCircle(b, o, 3.5)) hurtBrick(o, struck(b, o));
+    }
+    if (boss.on && collideCircle(b, boss, 11)) { if (b.cd <= 0) { b.cd = 0.15; hurtBoss(struck(b, null)); burst(b.x, 1, -b.y, TYPE_COL[6], 8, 5, 0.3); if (G.t - AC.last > 0.05) { AC.last = G.t; tone(140, 0.2, 0.22, "sawtooth", 70); } } }
+  }
+  for (let k = 0; k < 2; k++) {
+    const s = spinners[k];
+    if (s.on) {
+      const cx = Math.cos(s.a) * s.len / 2, cy = Math.sin(s.a) * s.len / 2;
+      let t = ((b.x - s.x) * cx + (b.y - s.y) * cy) / (cx * cx + cy * cy); t = t < -1 ? -1 : t > 1 ? 1 : t;
+      const qx = s.x + cx * t, qy = s.y + cy * t, dx = b.x - qx, dy = b.y - qy, d2 = dx * dx + dy * dy;
+      if (d2 < 0.14 && d2 > 0) {
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, w = s.frozen > 0 ? 0 : s.w;
+        b.x = qx + nx * 0.375; b.y = qy + ny * 0.375;
+        const sx = -w * (qy - s.y), sy = w * (qx - s.x), vn = (b.vx - sx) * nx + (b.vy - sy) * ny;
+        if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; }
+      }
+    }
+    const p = portals[k];
+    if (p.on && b.pc <= 0) {
+      const dx = b.x - p.ax, dy = b.y - p.ay;
+      if (dx * dx + dy * dy < 0.36) {
+        b.x = p.bx; b.y = p.by; b.vx = p.bx > 0 ? -Math.abs(b.vx) - 3 : Math.abs(b.vx) + 3; b.pc = 0.8; stat("portals", 1);
+        for (let n = 0; n < TRAIL; n++) { b.tr[n * 2] = b.x; b.tr[n * 2 + 1] = b.y; }
+        burst(p.bx, 0.5, -p.by, PAL[b.col], 14, 4, 0.3); tone(300, 0.25, 0.14, "sine", 1400);
+      }
+    }
+    const o = holes[k];
+    if (o.on) {
+      const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
+      if (d2 < 6.5) {
+        const d = Math.sqrt(d2) + 0.001;
+        if (d < 0.35 && b.pc <= 0) { const a = rand(0.4, 2.74); b.vx = Math.cos(a) * 13; b.vy = Math.sin(a) * 13; b.pc = 0.9; shockwave(o.x, o.y, TYPE_COL[9], 2); tone(90, 0.3, 0.18, "sine", 500); }
+        else if (b.pc <= 0) { const f = o.k / Math.max(0.8, d) * h; b.vx += dx / d * f; b.vy += dy / d * f; }
+      }
+    }
+  }
+  if (RUN.def && RUN.def.wind) b.vx += Math.sin(G.t * 0.7) * RUN.def.wind * h;
+}
+
+function bossStep(dt) {
+  if (!boss.on) return;
+  const d = BOSSES[boss.kind];
+  boss.frozen -= dt; boss.shield -= dt;
+  if (boss.frozen <= 0) { boss.t += dt; boss.atk -= dt; }
+  boss.x = Math.sin(boss.t * (0.5 + boss.kind * 0.08)) * 2.6;
+  if (d.atk === "warp" || d.atk === "all") boss.y += (boss.ty - boss.y || 0) * Math.min(1, dt * 4);
+  if (boss.atk > 0) return;
+  boss.atk = 7 - boss.kind * 0.4;
+  const act = d.atk === "all" ? ["wall", "shield", "quake", "warp", "pull"][Math.random() * 5 | 0] : d.atk;
+  tone(220, 0.5, 0.2, "sawtooth", 55);
+  if (act === "wall") { for (let i = -2; i <= 2; i++) if (brickCount < 12) addBrick(i * 1.1, 1.6, 1); note("🧱"); }
+  else if (act === "shield") { boss.shield = 2.6; note("🛡️"); }
+  else if (act === "quake") { for (const b of balls) if (b.on) { b.vy -= 7; b.vx += rand(-4, 4); } shake(0.45); note("🌋"); }
+  else if (act === "warp") { boss.ty = rand(2, 5.6); boss.t += rand(1.5, 4); shockwave(boss.x, boss.y, WHITE, 4); note("🌀"); }
+  else { for (const b of balls) if (b.on) { const dx = boss.x - b.x, dy = boss.y - b.y, l = Math.hypot(dx, dy) + 0.1; b.vx += dx / l * 7; b.vy += dy / l * 7; } shockwave(boss.x, boss.y, TYPE_COL[9], 7); note("🕳️"); }
+}
+function contentStep(dt) {
+  for (const s of spinners) if (s.on) { s.frozen -= dt; if (!(s.frozen > 0)) s.a += s.w * dt; }
+  for (let i = 0; i < bumpers.length; i++) { const b = bumpers[i]; if (b.on && b.move) { b.x = b.bx + Math.sin(G.t * Math.abs(b.move) * 1.6 + i) * 0.7 * Math.sign(b.move); if (b.x > 4) b.x = 4; if (b.x < -4) b.x = -4; b.g.position.x = b.x; } }
+  if (G.state !== "play") return;
+  bossStep(dt);
+  if (RUN.wide > 0) RUN.wide -= dt;
+  if (RUN.shield > 0) RUN.shield -= dt;
+  if (RUN.dbl > 0) RUN.dbl -= dt;
+  if (RUN.slow > 0) RUN.slow -= dt;
+  let len = 1 + upLv("flip") * 0.03;
+  for (const m of RUN.mods) if (m[1] === "len") len *= m[2];
+  if (RUN.wide > 0) len *= 1.18;
+  len = Math.min(1.34, len);
+  for (const f of flippers) { f.len = FL * len; f.mesh.scale.x = len; }
+  for (const b of balls) if (b.on) { b.pc -= dt; if (b.type === 9) magnet(b, dt); }
+  for (let i = 0; i < items.length; i++) {
+    const t = items[i]; if (!t.on) continue;
+    t.life -= dt; t.s.position.y = 0.8 + Math.sin(G.t * 4 + i) * 0.2; t.s.visible = t.life > 2.5 || (t.life * 8 & 1) === 1;
+    if (t.life <= 0) { t.on = false; t.s.visible = false; continue; }
+    if (touching(t, 0.75)) { t.on = false; t.s.visible = false; burst(t.x, 0.8, -t.y, WHITE, 18, 4, 0.3); useItem(t.type); }
+  }
+  for (let i = 0; i < stars.length; i++) {
+    const t = stars[i]; if (!t.on) continue;
+    t.s.position.y = 0.8 + Math.sin(G.t * 3 + i) * 0.15; t.s.position.x = t.x; t.s.position.z = -t.y;
+    if (touching(t, 0.75)) { t.on = false; t.s.visible = false; RUN.stars++; addScore(1000); popup(t.x, t.y, 3); arpeggio(3, 5 + RUN.stars); burst(t.x, 0.8, -t.y, TYPE_COL[5], 30, 5, 0.3); }
+  }
+  if (G.auto) return;
+  RUN.itemT -= dt;
+  if (RUN.itemT <= 0) {
+    let luck = upLv("luck") * 0.6;
+    for (const m of RUN.mods) if (m[1] === "luck") luck += m[2] * 2;
+    RUN.itemT = Math.max(2.5, 11 - luck); drop(rand(-3.6, 3.6), rand(-2.5, 5.5), randomItem());
+  }
+  if (RUN.done) { RUN.endT -= dt; if (RUN.endT <= 0) finishRun(RUN.win); return; }
+  RUN.elapsed += dt;
+  if (RUN.next > 0) { RUN.next -= dt; if (RUN.next <= 0) { clearStage(); setTheme(RUN.rush); setBumpers([[-3.4, 1, 0.5], [3.4, 1, 0.5]], WORLDS[RUN.rush].hue, 0); spawnBoss(RUN.rush); } }
+  if (RUN.time > 0) { RUN.time -= dt; if (RUN.time <= 0) { RUN.time = 0.001; complete(RUN.mode !== "rush"); } }
+  if (RUN.mode === "daily" && brickCount === 0 && RUN.def.bricks.length) for (const b of RUN.def.bricks) addBrick(b[0], b[1], b[2]);
+  if (goalMet()) complete(true);
+}
+function magnet(b, dt) {
+  for (let i = 0; i < 10; i++) {
+    const t = i < 5 ? items[i] : stars[i - 5]; if (!t.on) continue;
+    const dx = b.x - t.x, dy = b.y - t.y, d2 = dx * dx + dy * dy;
+    if (d2 < 9) { t.x += dx * dt * 3; t.y += dy * dt * 3; t.s.position.x = t.x; t.s.position.z = -t.y; }
+  }
+}
+function touching(t, r) { for (let i = 0; i < MAXB; i++) { const b = balls[i]; if (b.on && (b.x - t.x) * (b.x - t.x) + (b.y - t.y) * (b.y - t.y) < r * r) return true; } return false; }
+function goalMet() {
+  if (RUN.mode === "rush") return RUN.rush >= 6;
+  if (RUN.mode !== "story") return false;
+  const d = RUN.def;
+  if (d.goal === "score") return G.score >= d.need;
+  if (d.goal === "hits") return RUN.hits >= d.need;
+  if (d.goal === "bricks") return brickCount === 0;
+  if (d.goal === "multi") return G.count >= d.need;
+  if (d.goal === "stars") return RUN.stars >= d.need;
+  return !boss.on;
+}
+function complete(win) {
+  if (RUN.done) return;
+  RUN.done = true; RUN.win = win; RUN.endT = 1.5; G.slow = 1.2; flash(0.4);
+  if (win) { banner("✨ CLEAR"); arpeggio(10, 2); for (const b of bumpers) if (b.on) { shockwave(b.x, b.y, b.col, 5); burst(b.x, 0.8, -b.y, b.col, 50, 8, 0.45); } }
+  else banner("⏱️ TIME UP");
+}
+
+let brickShown = -1;
+function contentEffects(dt) {
+  let n = 0;
+  for (let i = 0; i < 64; i++) {
+    const o = bricks[i]; if (!o.on) continue;
+    o.hit = Math.max(0, o.hit - dt * 6);
+    const s = 1 + Math.sin(o.hit * 9) * o.hit * 0.3;
+    dummy.position.set(o.x, 0.32, -o.y); dummy.rotation.set(0, i, 0); dummy.scale.set(s, 1 / s, s); dummy.updateMatrix(); brickMesh.setMatrixAt(n, dummy.matrix);
+    dummy.position.y = 0.62; dummy.rotation.y = uTime.value + i; dummy.updateMatrix(); brickCore.setMatrixAt(n, dummy.matrix);
+    const c = BRICK_COL[Math.min(5, Math.max(0, Math.ceil(o.hp) - 1))];
+    brickCore.col.setXYZ(n, c.r, c.g, c.b); n++;
+  }
+  dummy.rotation.set(0, 0, 0);
+  brickMesh.count = n; brickMesh.instanceMatrix.needsUpdate = true; commit(brickCore, n);
+  for (const s of spinners) if (s.on) s.m.rotation.y = s.a;
+  for (let i = 0; i < 2; i++) { const p = portals[i]; if (p.on) { const k = 1 + Math.sin(uTime.value * 5 + i) * 0.12; p.a.scale.setScalar(k); p.b.scale.setScalar(2 - k); } }
+  if (boss.on) {
+    boss.hit = Math.max(0, boss.hit - dt * 4);
+    const k = 1 + Math.sin(boss.hit * 14) * boss.hit * 0.2;
+    boss.g.position.set(boss.x, Math.sin(uTime.value * 2) * 0.15, -boss.y); boss.g.scale.set(k, 2 - k, k);
+    boss.body.rotation.y += dt * 0.7; boss.body.rotation.x += dt * 0.3; boss.eye.rotation.y -= dt * 3; boss.crown.rotation.y += dt;
+    boss.halo.rotation.x = Math.PI / 2 + Math.sin(uTime.value) * 0.4; boss.halo.scale.setScalar(boss.shield > 0 ? 1.25 : 1);
+    boss.body.material.uniforms.uGlow.value = boss.shield > 0 ? 0.7 : boss.hit * 0.6;
+    boss.halo.material.opacity = boss.shield > 0 ? 1 : 0.4;
+  }
+  if (RUN.shield > 0 && Math.random() < 0.6) burst(rand(-2.8, 2.8), 0.2, 8.3, TYPE_COL[3], 1, 0.5, 0.45);
+}
+
+function newRun(mode, id) {
+  resetRun(); G.state = "play"; G.auto = false; G.reel = false;
+  Object.assign(RUN, { mode, id: id || 0, def: null, time: 0, elapsed: 0, hits: 0, bricks: 0, stars: 0, shards: 0, lost: 0, rush: 0, next: 0, itemT: 6, wide: 0, shield: 0, slow: 0, dbl: 0, mods: [], done: false, endT: 0, win: false, got: [] });
+  applyCosmetics();
+  if (mode === "story") { RUN.def = stageDef(RUN.id); applyStage(RUN.def); }
+  else if (mode === "rush") { homeLayout(0); setTargets(false); setBumpers([[-3.4, 1, 0.5], [3.4, 1, 0.5]], 0.55, 0); spawnBoss(0); }
+  else if (mode === "daily") {
+    const seed = dayNumber();
+    RUN.def = stageDef((seed * 37) % 60); if (RUN.def.boss >= 0) RUN.def = stageDef((seed * 37 + 3) % 60);
+    applyStage(RUN.def); RUN.mods = [MODS[seed % MODS.length], MODS[(seed * 5 + 2) % MODS.length]]; RUN.time = 90;
+    if (RUN.def.goal === "bricks") RUN.def.wind = 0;
+  } else { homeLayout(mode === "time" ? 4 : SV.endless % 6); if (mode === "time") RUN.time = 90; }
+  G.grav = 1;
+  for (const m of RUN.mods) if (m[1] === "grav") G.grav = m[2];
+  G.need = Math.max(4, 7 - (upLv("gauge") >> 1));
+  G.lives = mode === "time" || mode === "daily" ? 99 : 3;
+  SV.plays++; stat("plays", 1); persist();
+  bestEl.textContent = mode === "story" ? WORLDS[RUN.def.w].i + " " + (RUN.def.w + 1) + "-" + (RUN.def.i + 1) + " " + RUN.def.name : mode === "rush" ? "👹 보스 러시" : mode === "daily" ? "📅 " + RUN.mods.map(m => m[0]).join(" · ") : mode === "time" ? "⏱️ 👑 " + SV.time.toLocaleString() : "♾️ 👑 " + SV.best.toLocaleString();
+  serve();
+  let extra = upLv("start");
+  for (const m of RUN.mods) if (m[1] === "start") extra = Math.max(extra, m[2] - 1);
+  G.spawnQ = extra;
+  G.hintT = 3.5; show("hint", true); RUN.lastMode = mode; ui(); layout(); caption();
+}
+function dayNumber() { const d = new Date(); return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); }
+function startStars() { let s = 1; if (RUN.lost === 0) s++; if (RUN.elapsed <= RUN.def.par) s++; return s; }
+function achievements() {
+  const s = SV.stats;
+  s.best = SV.best; s.cleared = clearedCount(); s.stars = totalStars(); s.maxBalls = SV.balls;
+  const got = [];
+  for (const a of STATS) for (let t = 0; t < a[3].length; t++) {
+    const key = a[0] + t;
+    if (!SV.ach[key] && (s[a[0]] || 0) >= a[3][t]) { SV.ach[key] = 1; SV.shards += 50 * (t + 1) * (t + 1); got.push(a[1] + " " + a[2] + " " + "Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ".split(" ")[t]); }
+  }
+  return got;
+}
+function findCrystal() {
+  const left = [];
+  for (let i = 0; i < COLLECT.length; i++) if (!SV.col.includes(i) && (COLLECT[i].r === 1 || Math.random() < 0.6 / COLLECT[i].r)) left.push(i);
+  if (!left.length) return -1;
+  const k = left[Math.random() * left.length | 0]; SV.col.push(k); return k;
+}
+function finishRun(win) {
+  if (G.state !== "play" || G.auto) return;
+  RUN.done = true;
+  let line = "", stars3 = 0;
+  SV.balls = Math.max(SV.balls, G.maxBalls);
+  if (RUN.mode !== "story" && RUN.mode !== "daily") SV.best = Math.max(SV.best, G.score);
+  if (RUN.mode === "story") {
+    if (win) { stars3 = startStars(); const before = SV.stars[RUN.id] || 0; SV.stars[RUN.id] = Math.max(before, stars3); earn(before ? 30 : 100 + RUN.def.w * 30); line = "⭐".repeat(stars3) + " " + RUN.def.name; }
+    else line = "💔 " + RUN.def.name;
+  } else if (RUN.mode === "time") { SV.time = Math.max(SV.time, G.score); line = "⏱️ 90초 타임어택"; }
+  else if (RUN.mode === "rush") { SV.rush = Math.max(SV.rush, RUN.rush); line = "👹 보스 " + RUN.rush + " / 6"; }
+  else if (RUN.mode === "daily") { const k = dayNumber(); SV.daily = { [k]: Math.max(SV.daily[k] || 0, G.score) }; line = "📅 오늘의 도전"; }
+  else { SV.endless++; line = "♾️ 무한 모드"; }
+  earn(Math.min(300, G.score / 2000));
+  const got = [];
+  if (win || Math.random() < 0.25) { const k = findCrystal(); if (k >= 0) got.push("💎 " + COLLECT[k].n + " " + "★".repeat(COLLECT[k].r)); }
+  const shards = Math.round(RUN.shards); SV.shards += shards; stat("shards", shards);
+  got.push(...achievements());
+  RUN.line = line; RUN.got = got; RUN.earned = shards; RUN.stars3 = stars3;
+  persist(); gameOver();
+}
+
+const lobbyBody = $("lobbyBody");
+let tab = "story", world = 0;
+function el(tag, cls, html, onclick) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (onclick) e.onclick = onclick; return e; }
+function openLobby(slot) {
+  if (slot !== undefined) { G.slot = slot; SV = loadSave(slot); world = Math.min(5, unlockedUpTo() / 10 | 0); tab = "story"; }
+  resetRun(); G.state = "lobby"; G.auto = false; G.reel = false; G.rec = 0; applyCosmetics(); homeLayout(world); show("cap", false); renderLobby(); ui(); layout();
+}
+function unlockedUpTo() { let i = 0; while (i < 59 && SV.stars[i]) i++; return i; }
+function buy(cost, fn) { if (SV.shards < cost) { tone(150, 0.2, 0.2, "square"); return; } SV.shards -= cost; fn(); persist(); arpeggio(4, 4); renderLobby(); }
+function row(icon, name, desc, label, fn, on) {
+  const r = el("div", "card" + (on ? " sel" : ""));
+  r.append(el("span", "ic", icon), el("span", "tx", "<b>" + name + "</b><small>" + desc + "</small>"));
+  if (label) r.append(el("button", "ib", label, fn));
+  return r;
+}
+function renderLobby() {
+  const top = $("wallet"); top.textContent = "💰 " + SV.shards.toLocaleString() + "   ⭐ " + totalStars() + "/180   💎 " + SV.col.length + "/48";
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("sel", b.dataset.t === tab);
+  lobbyBody.textContent = "";
+  if (tab === "story") {
+    const open = unlockedUpTo(), head = el("div", "whead");
+    head.append(el("button", "ib", "◀", () => { world = (world + 5) % 6; homeLayout(world); renderLobby(); }), el("div", "", "<b>" + WORLDS[world].i + " " + WORLDS[world].n + "</b><small>" + WORLDS[world].g + "</small>"), el("button", "ib", "▶", () => { world = (world + 1) % 6; homeLayout(world); renderLobby(); }));
+    lobbyBody.append(head);
+    const grid = el("div", "grid");
+    for (let i = 0; i < 10; i++) {
+      const id = world * 10 + i, locked = id > open, st = SV.stars[id] || 0, d = stageDef(id);
+      const icon = { score: "👑", hits: "💥", bricks: "🧱", multi: "🔮", stars: "⭐", boss: "👹" }[d.goal];
+      const b = el("button", "stage" + (locked ? " lock" : "") + (id === open ? " sel" : ""), "<b>" + (locked ? "🔒" : icon) + " " + (world + 1) + "-" + (i + 1) + "</b><small>" + d.name + "</small><i>" + "★".repeat(st) + "☆".repeat(3 - st) + "</i>", () => { if (!locked) newRun("story", id); });
+      grid.append(b);
+    }
+    lobbyBody.append(grid);
+  } else if (tab === "mode") {
+    const k = dayNumber();
+    lobbyBody.append(
+      row("♾️", "무한 모드", "최고 " + SV.best.toLocaleString(), "▶", () => newRun("endless")),
+      row("⏱️", "타임어택 90초", "최고 " + SV.time.toLocaleString(), "▶", () => newRun("time")),
+      row("👹", "보스 러시", "최고 " + SV.rush + " / 6", "▶", () => newRun("rush")),
+      row("📅", "오늘의 도전", "매일 바뀌는 규칙 · " + (SV.daily[k] || 0).toLocaleString(), "▶", () => newRun("daily")));
+  } else if (tab === "up") {
+    for (const u of UPS) { const lv = SV.up[u.k] || 0; lobbyBody.append(row(u.i, u.n + " Lv." + lv, u.d, lv >= UPMAX ? "MAX" : "💰" + upCost(lv), () => { if (lv < UPMAX) buy(upCost(lv), () => SV.up[u.k] = lv + 1); })); }
+  } else if (tab === "shop") {
+    lobbyBody.append(el("h3", "", "🎱 시작 공"));
+    TYPES.forEach((t, i) => { const own = SV.types.includes(i); lobbyBody.append(row(t.i, t.n, t.d, own ? (SV.type === i ? "✓" : "장착") : "💰" + t.cost, () => { if (own) { SV.type = i; persist(); renderLobby(); } else buy(t.cost, () => { SV.types.push(i); SV.type = i; }); }, SV.type === i)); });
+    lobbyBody.append(el("h3", "", "🌈 공 색"));
+    PALS.forEach((p, i) => { const own = SV.pals.includes(i); const dots = p[2].slice(0, 5).map(c => "<u style='background:#" + c.toString(16).padStart(6, "0") + "'></u>").join(""); lobbyBody.append(row("🎨", p[0], dots, own ? (SV.pal === i ? "✓" : "장착") : "💰" + p[1], () => { if (own) { SV.pal = i; persist(); applyCosmetics(); renderLobby(); } else buy(p[1], () => { SV.pals.push(i); SV.pal = i; applyCosmetics(); }); }, SV.pal === i)); });
+    lobbyBody.append(el("h3", "", "🏏 플리퍼"));
+    SKINS.forEach((p, i) => { const own = SV.skins.includes(i); const dots = [p[2], p[3]].map(c => "<u style='background:#" + c.toString(16).padStart(6, "0") + "'></u>").join(""); lobbyBody.append(row("🏓", p[0], dots, own ? (SV.skin === i ? "✓" : "장착") : "💰" + p[1], () => { if (own) { SV.skin = i; persist(); applyCosmetics(); renderLobby(); } else buy(p[1], () => { SV.skins.push(i); SV.skin = i; applyCosmetics(); }); }, SV.skin === i)); });
+  } else if (tab === "ach") {
+    achievements(); persist();
+    for (const a of STATS) {
+      let t = 0; while (t < 5 && SV.ach[a[0] + t]) t++;
+      const v = SV.stats[a[0]] || 0, goal = a[3][Math.min(4, t)];
+      const r = row(a[1], a[2] + " " + "★".repeat(t) + "☆".repeat(5 - t), Math.min(v, goal).toLocaleString() + " / " + goal.toLocaleString(), "", null, t === 5);
+      r.append(el("em", "bar", "<s style='width:" + Math.min(100, v / goal * 100) + "%'></s>"));
+      lobbyBody.append(r);
+    }
+  } else {
+    const grid = el("div", "grid col");
+    COLLECT.forEach((c, i) => { const own = SV.col.includes(i); grid.append(el("div", "gem" + (own ? "" : " lock"), "<i style='--h:" + c.h + "'></i><small>" + (own ? c.n : "???") + "</small>")); });
+    lobbyBody.append(el("h3", "", "💎 스테이지를 깨면 수정을 발견해요"), grid);
+  }
+}
+for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { audioInit(); tab = b.dataset.t; renderLobby(); $("lobby").scrollTop = 0; };
+$("lobbyBack").onclick = () => toTitle();
+
+const goalEl = $("goal"), bossEl = $("boss"), bossBar = $("bbar");
+let hGoal = -1, hBoss = -1;
+function goalValue() {
+  const d = RUN.def;
+  if (RUN.mode === "rush") return RUN.rush;
+  if (RUN.mode !== "story") return 0;
+  return d.goal === "hits" ? Math.min(RUN.hits, d.need) : d.goal === "bricks" ? brickCount : d.goal === "multi" ? G.count : d.goal === "stars" ? RUN.stars : 0;
+}
+function goalText() {
+  const d = RUN.def;
+  let t = "";
+  if (RUN.mode === "story") t = d.goal === "score" ? "🎯 " + d.need.toLocaleString() + "점" : d.goal === "hits" ? "💥 " + goalValue() + "/" + d.need : d.goal === "bricks" ? "🧱 " + (d.need - brickCount) + "/" + d.need : d.goal === "multi" ? "🔮 " + G.count + "/" + d.need : d.goal === "stars" ? "⭐ " + RUN.stars + "/" + d.need : "👹 " + BOSSES[d.boss].n;
+  else if (RUN.mode === "rush") t = "👹 " + Math.min(6, RUN.rush + 1) + "/6";
+  if (RUN.time > 0) t += (t ? "  " : "") + "⏱️ " + Math.ceil(RUN.time);
+  if (SV.type) t += "  " + TYPES[SV.type].i;
+  if (RUN.wide > 0) t += " ↔️";
+  if (RUN.shield > 0) t += " 🛡️";
+  if (RUN.dbl > 0) t += " ✖️2";
+  return t;
+}
+function contentHud() {
+  const key = G.auto ? -2 : goalValue() * 100000 + Math.ceil(RUN.time) * 8 + (RUN.wide > 0 ? 4 : 0) + (RUN.shield > 0 ? 2 : 0) + (RUN.dbl > 0 ? 1 : 0);
+  if (key !== hGoal) { hGoal = key; goalEl.textContent = G.auto ? "" : goalText(); }
+  const hp = boss.on ? Math.ceil(boss.hp / boss.max * 100) : 0;
+  if (hp !== hBoss) { hBoss = hp; bossEl.classList.toggle("hidden", !boss.on); bossBar.style.width = hp + "%"; }
+}
+
 window.CP = {
+  RUN, boss, bricks, newRun, openLobby, stageDef, save: () => SV, bricksLeft: () => brickCount,
   G, balls, flippers, camera, fit, opt, manual: false,
-  step(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) update(1 / 60); draw(); },
+  step(sec, quiet) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) update(1 / 60); if (!quiet) draw(); },
   quality: () => quality, shots: () => shotURLs
 };
 syncOpt();

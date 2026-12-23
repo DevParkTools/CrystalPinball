@@ -1,6 +1,11 @@
 # 크리스털 핀볼
 
-GitHub Pages: https://devparktools.github.io/CrystalPinball/
+https://devparktools.github.io/CrystalPinball/
+
+- 모험 6개 월드 60 스테이지, 보스 6종
+- 무한 · 타임어택 · 보스 러시 · 오늘의 도전
+- 특수 공 10종, 아이템 10종, 강화 8종, 색 8종, 플리퍼 6종
+- 업적 65개, 수정 도감 48종, 세이브 3곳
 
 | 조작 | PC | 모바일 |
 |---|---|---|
