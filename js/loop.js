@@ -29,9 +29,9 @@ function update(real) {
     camera.position.set((Math.random() - 0.5) * s, Math.cos(tilt) * baseDist, Math.sin(tilt) * baseDist + (Math.random() - 0.5) * s);
     camera.rotation.set(tilt - Math.PI / 2, 0, 0);
   }
-  const zoom = (1 + G.zoom) * (1 - fx.intro * fx.intro * 0.3);
+  const zoom = (1 + G.zoom * 0.4) * (1 - fx.intro * fx.intro * 0.3);
   if (camera.zoom !== zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
-  mComp.uniforms.flash.value = G.flash;
+  mComp.uniforms.flash.value = G.flash * 0.6;
   mComp.uniforms.ab.value = 0;
   hudUpdate();
 }

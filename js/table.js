@@ -2,7 +2,7 @@
 const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   uniforms: { uTime, uFever, uAsp: { value: 1 }, uC1: { value: new THREE.Vector3(0.3, 0.2, 0.14) }, uC2: { value: new THREE.Vector3(0.5, 0.34, 0.2) } }, depthWrite: false, depthTest: false,
   vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-  fragmentShader: "uniform float uTime,uFever,uAsp;uniform vec3 uC1,uC2;varying vec2 v;void main(){vec2 u=(v-.5)*vec2(uAsp,1.);float l=exp(-dot(u-vec2(.1,.42),u-vec2(.1,.42))*2.2);vec3 c=mix(uC1,uC2,l);vec2 g=u*26.;g.x+=.5*mod(floor(g.y),2.);float h=length(fract(g)-.5);c*=1.-.32*smoothstep(.27,.22,h);c+=vec3(.5,.2,.02)*uFever*(.5+.2*sin(uTime*9.))*l;gl_FragColor=vec4(c,1.);}"
+  fragmentShader: "uniform float uTime,uFever,uAsp;uniform vec3 uC1,uC2;varying vec2 v;void main(){vec2 u=(v-.5)*vec2(uAsp,1.);float l=exp(-dot(u-vec2(.1,.42),u-vec2(.1,.42))*2.2);vec3 c=mix(uC1,uC2,l);vec2 g=u*26.;g.x+=.5*mod(floor(g.y),2.);float h=length(fract(g)-.5);c*=1.-.32*smoothstep(.27,.22,h);c+=vec3(.5,.2,.02)*uFever*(.5+.06*sin(uTime*3.))*l;gl_FragColor=vec4(c,1.);}"
 }));
 bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
@@ -23,7 +23,7 @@ c=mix(c,uBase*.80,clamp(g+sp,0.,1.)*.75);
 c=mix(c,vec3(1.),smoothstep(.10,.0,abs(q.x*.7+q.y*.7-1.2)-.22)*dish*.16);
 float ed=min(5.-abs(p.x),1.);c*=.80+.20*smoothstep(0.,.8,ed);
 for(int j=0;j<8;j++){float t=uHit[j].z;if(t<1.2){float d=length(w.xz-uHit[j].xy);float ring=exp(-pow((d-t*7.)*2.2,2.))*(1.2-t);c=mix(c,vec3(1.,.98,.86),clamp(ring*.55+exp(-d*1.1)*exp(-t*5.)*.6,0.,.8));}}
-c=mix(c,vec3(1.,.55,.14),uFever*(.22+.08*sin(uTime*8.-r*2.)));
+c=mix(c,vec3(1.,.55,.14),uFever*(.2+.03*sin(uTime*3.-r*2.)));
 gl_FragColor=vec4(c,1.);}`
 }));
 scene.add(floor);

@@ -63,12 +63,12 @@ const skyMesh = instanced(quad, SN, glowMat);
 for (let i = 0; i < SN; i++) { starData[i * 4] = rand(-28, 28); starData[i * 4 + 1] = rand(-9, -2); starData[i * 4 + 2] = rand(-32, 24); starData[i * 4 + 3] = rand(0.04, 0.12); skyMesh.col.setXYZ(i, 1, 0.93, 0.76); }
 
 function fxSpace(dt) {
-  const warp = G.fever > 0 ? 16 : 1.2, count = quality >= 2 ? SN >> 1 : SN;
+  const warp = 1.2, count = quality >= 2 ? SN >> 1 : SN;
   for (let i = 0; i < count; i++) {
     const k = i * 4;
     starData[k + 2] += warp * dt; if (starData[k + 2] > 24) starData[k + 2] = -32;
     const s = starData[k + 3];
-    dummy.position.set(starData[k], starData[k + 1], starData[k + 2]); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.scale.set(s, s * (G.fever > 0 ? 7 : 1), 1); dummy.updateMatrix(); skyMesh.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(starData[k], starData[k + 1], starData[k + 2]); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.scale.set(s, s, 1); dummy.updateMatrix(); skyMesh.setMatrixAt(i, dummy.matrix);
   }
   dummy.rotation.set(0, 0, 0);
   skyMesh.count = count; skyMesh.instanceMatrix.needsUpdate = true; skyMesh.col.needsUpdate = true;

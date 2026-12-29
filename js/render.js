@@ -28,7 +28,7 @@ function streaks() {
   streak.flush(camera);
 }
 function draw() {
-  gfx.blur = Math.min(0.5, uFever.value * 0.18 + G.flash * 0.5); gfx.y = 0.6;
+  
   gfx.flare = Math.min(1, uFever.value * 0.35 + G.flash * 0.6) * gfx.sun(-3.6, 1, -7.6);
   gfx.before(sceneRT);
   renderer.setRenderTarget(sceneRT); renderer.render(scene, camera); gfx.after(sceneRT);
