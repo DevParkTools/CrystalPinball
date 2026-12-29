@@ -14,7 +14,7 @@ function update(real) {
     if (n === 6) acc = 0;
   }
   effects(real * (scale || 0.1));
-  fxStep(real * (scale || 0.1), real);
+  fxStep(real * (scale || 0.1), real); if (scale) streaks();
   if (G.capT > 0) { G.capT -= real; if (G.capT <= 0) show("cap", false); }
   if (G.hintT > 0) { G.hintT -= real; if (G.hintT <= 0) show("hint", false); }
   G.shake = Math.max(0, G.shake - real * 1.4);

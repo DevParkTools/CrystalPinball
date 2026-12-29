@@ -13,6 +13,7 @@ DPSettings.setup({
     optFlag("screen", "화면 흔들림", opt, "shake", saveOpt),
     optFlag("screen", "번쩍임", opt, "flash", saveOpt),
     optFlag("screen", "빛 번짐", opt, "bloom", saveOpt),
+    optFlag("screen","특수 효과",GX,"on",GX.save,"그림자, 구름, 속도감 효과입니다. 화면이 끊기면 꺼 주세요"),
     ...CTRL.rows({ size: false, left: false }),
     optFlag("control", "진동", opt, "vibe", saveOpt),
     { tab: "control", type: "note", label: "조작 방법", hint: "화면 왼쪽과 오른쪽 어디를 눌러도 양쪽 채가 움직입니다. 가운데 조이스틱을 밀면 판이 흔들립니다. PC는 ←→, 흔들기는 ↑입니다." },

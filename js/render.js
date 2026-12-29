@@ -15,8 +15,23 @@ function blur(src, tmp, dst, w, h) {
   mBlur.uniforms.t.value = src.texture; mBlur.uniforms.d.value.set(1 / w, 0); pass(mBlur, tmp);
   mBlur.uniforms.t.value = tmp.texture; mBlur.uniforms.d.value.set(0, 1 / h); pass(mBlur, dst);
 }
+const gfx = GX.attach({ renderer, camera, comp: mComp, src: "t", uv: "v", ao: 0.9, aoRadius: 0.6, aoFar: 60, aoColor: 0x3a0a10 });
+gfx.sunColor.set(0xffe2a0);
+const streak = GX.ribbons({ scene, count: MAXB, length: 14, width: BR * 0.8, alpha: 0.5, step: 0.16 });
+function streaks() {
+  const use = GX.light(); trailMesh.visible = !use;
+  for (let i = 0; i < MAXB; i++) {
+    const b = balls[i]; if (!b.on) { streak.clear(i); continue; }
+    if (Math.hypot(b.vx, b.vy) > 3) streak.push(i, b.x, BR, -b.y); else streak.fade(i);
+    if (G.fever > 0) streak.color(i, 1, 0.8, 0.25); else streak.color(i, 1, 1, 0.94);
+  }
+  streak.flush(camera);
+}
 function draw() {
-  renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+  gfx.blur = Math.min(0.5, uFever.value * 0.18 + G.flash * 0.5); gfx.y = 0.6;
+  gfx.flare = Math.min(1, uFever.value * 0.35 + G.flash * 0.6) * gfx.sun(-3.6, 1, -7.6);
+  gfx.before(sceneRT);
+  renderer.setRenderTarget(sceneRT); renderer.render(scene, camera); gfx.after(sceneRT);
   mComp.uniforms.t.value = sceneRT.texture;
   if (opt.bloom) {
     mBright.uniforms.t.value = sceneRT.texture; mBright.uniforms.p.value = accB.texture; pass(mBright, accA);
