@@ -3,7 +3,7 @@ function resetRun() {
   clearBalls();
   Object.assign(G, { paused: false, score: 0, lives: 3, gauge: 0, need: 7, stage: 0, fever: 0, save: 0, showT: 0, showPhase: 0, relaunch: 0, freeze: 0, slow: 0, shake: 0, flash: 0, zoom: 0, combo: 0, comboT: 0, maxBalls: 1, lastBurst: -9 });
   for (const t of targets) t.lit = false;
-  RUN.done = false; RUN.def = null; RUN.mods = []; RUN.wide = RUN.shield = RUN.dbl = RUN.slow = RUN.time = RUN.next = 0; G.grav = 1;
+  RUN.mode = "endless"; RUN.done = false; RUN.def = null; RUN.mods = []; RUN.wide = RUN.shield = RUN.dbl = RUN.slow = RUN.time = RUN.next = 0; G.grav = 1;
   for (const f of flippers) { f.len = FL; f.mesh.scale.x = 1; }
   for (const p of parts) p.life = 0;
   releaseAll(); fxReset();

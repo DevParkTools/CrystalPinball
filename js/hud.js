@@ -14,7 +14,7 @@ const DARE_MARK = [[10, "10알 터짐"], [20, "20알 터짐"], [25, "5알 남음
 const askEl = $("ask"), hookEl = $("hook");
 const rival = Math.max(0, Math.min(600, parseInt(new URLSearchParams(location.search).get("c"), 10) || 0));
 function show(id, v) { $(id).classList.toggle("hidden", !v); }
-const FITS = ["slots", "set", "over", "shots", "lobby", "modal"].map(id => $(id));
+const FITS = ["slots", "over", "shots", "lobby", "modal"].map(id => $(id));
 let fitReq = 0, page = 0;
 function queueFit() { if (!fitReq) fitReq = requestAnimationFrame(fitScreens); }
 function room(ov) { const c = getComputedStyle(ov); return ov.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); }
@@ -66,7 +66,7 @@ function ui() {
   show("slots", G.state === "slots");
   show("lobby", G.state === "lobby");
   show("over", G.state === "over");
-  show("set", G.paused);
+  if (G.paused) DPSettings.open(); else DPSettings.close();
   show("hud", play && !clean);
   show("pads", play && !clean);
   if (G.paused) show("cap", false);

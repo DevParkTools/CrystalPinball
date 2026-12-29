@@ -16,16 +16,9 @@ function action(a) {
   else if (a === "set" && !MP.on) { G.paused = true; ui(); }
 }
 for (const el of document.querySelectorAll("[data-a]")) el.onclick = () => action(el.dataset.a);
-function syncOpt() {
-  for (const el of document.querySelectorAll(".tg")) { el.classList.toggle("on", opt[el.dataset.k]); el.setAttribute("aria-pressed", opt[el.dataset.k]); }
-  if (AC.master) AC.master.gain.value = opt.sound ? 0.6 : 0;
-}
-for (const el of document.querySelectorAll(".tg")) el.onclick = () => { opt[el.dataset.k] = !opt[el.dataset.k]; store.set("cp_opt", opt); audioInit(); syncOpt(); };
 $("start").onclick = () => { audioInit(); G.state = "slots"; renderSlots(); ui(); };
 $("slotBack").onclick = () => { G.state = "title"; ui(); };
 $("gear").onclick = () => { if (MP.on) return; releaseAll(); G.paused = true; ui(); };
-$("resume").onclick = () => { G.paused = false; ui(); };
-$("home").onclick = () => { if (G.auto || G.slot < 0) toTitle(); else openLobby(); };
 $("retry").onclick = retry;
 $("dare").onclick = newDare;
 $("send").onclick = dareSend;

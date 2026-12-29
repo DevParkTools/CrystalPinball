@@ -1,5 +1,5 @@
 'use strict';
-let last = performance.now(), acc = 0, frameSum = 0, frameN = 0, slowRuns = 0;
+let last = performance.now(), acc = 0;
 function update(real) {
   if (padCount) gamepad();
   if (G.paused || MP.hold) return;
@@ -41,10 +41,5 @@ function loop(now) {
   const raw = (now - last) / 1000; last = now;
   const real = Math.min(0.05, Math.max(0, raw));
   update(real); draw();
-  if (raw < 0.2 && !document.hidden) { frameSum += raw; frameN++; }
-  if (frameN >= 90) {
-    slowRuns = frameSum / frameN > 0.0205 ? slowRuns + 1 : 0;
-    frameSum = 0; frameN = 0;
-    if (slowRuns >= 2 && quality < 3) { quality++; slowRuns = 0; layout(); }
-  }
+  if (!G.rec) GFX.tick(raw);
 }

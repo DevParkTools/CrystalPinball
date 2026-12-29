@@ -36,7 +36,7 @@ function layout() {
   body.classList.toggle("land", vw > vh);
   body.classList.toggle("touch", touchMode);
   body.classList.toggle("rec", !!rec);
-  let cw = vw, ch = vh, pr = Math.min(window.devicePixelRatio || 1, [2, 1.5, 1.25, 1][quality]);
+  let cw = vw, ch = vh, pr = GFX.ratio(vw, vh);
   if (fixed) {
     W = 1080; H = capturing || rec === 1 ? 1080 : 1920; pr = 1;
     const k = Math.min(vw / W, vh / H); cw = W * k; ch = H * k;
@@ -44,7 +44,7 @@ function layout() {
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   canvas.style.width = cw + "px"; canvas.style.height = ch + "px"; canvas.style.left = (vw - cw) / 2 + "px"; canvas.style.top = (vh - ch) / 2 + "px";
   const pw = Math.round(W * pr), ph = Math.round(H * pr);
-  const samples = quality === 0 ? 4 : 0;
+  const samples = [4, 4, 2, 0][quality];
   if (sceneRT.samples !== samples) { sceneRT.samples = samples; sceneRT.dispose(); }
   sceneRT.setSize(pw, ph);
   const qw = Math.max(4, pw >> 2), qh = Math.max(4, ph >> 2);

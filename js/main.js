@@ -49,9 +49,6 @@ function fxStep(dt, real) {
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.state === "play" && !G.auto && !MP.on) { releaseAll(); G.paused = true; ui(); persist(); } });
 $("revive").onclick = () => { audioInit(); revive(); };
 $("chestBtn").onclick = () => { audioInit(); openChest(); };
-$("restart").onclick = () => { audioInit(); if (G.auto || G.slot < 0) toTitle(); else retry(); };
-$("full").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
-if (!document.documentElement.requestFullscreen) $("full").classList.add("hidden");
 
 window.CP = {
   fx, spinSlot, openChest, openWheel, finishRun,
@@ -60,6 +57,7 @@ window.CP = {
   step(sec, quiet) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) update(1 / 60); if (!quiet) draw(); },
   quality: () => quality, shots: () => shotURLs
 };
-syncOpt();
+
 toTitle();
+GFX.bind(l => { quality = l; layout(); });
 requestAnimationFrame(loop);
