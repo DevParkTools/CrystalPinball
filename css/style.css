@@ -243,3 +243,6 @@ body.land #panel{grid-column:2;grid-row:2;align-self:end;gap:7px}
 #wheel{border:6px solid #e0262c;box-shadow:none;color:#2b2320;background:conic-gradient(#fff 0 45deg,#ffb9a8 0 90deg,#fff 0 135deg,#ffd98a 0 180deg,#fff 0 225deg,#ffb9a8 0 270deg,#ffd23a 0 315deg,#ffd98a 0)}
 .wwrap em{color:#2b2320;text-shadow:none}.att .now{box-shadow:inset 0 0 0 3px #e0262c}
 body.dare #goal{text-shadow:0 2px 4px #000}
+html:not(.can-rotate) [data-rotate]{display:none}
+[data-rotate] small{white-space:nowrap;letter-spacing:-.5px}
+#title .row .ib{padding-left:2px;padding-right:2px}#title [data-rotate] small{font-size:10px;letter-spacing:-.8px}
